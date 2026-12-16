@@ -275,10 +275,10 @@
                         <i id="theme-icon" class="fa-solid fa-sun text-amber-400 text-base"></i>
                         <span id="theme-label" class="hidden sm:inline">強光模式</span>
                     </button>
-                    <!-- @version-anchor: v2.1 Top-Right Revision Badge -->
+                    <!-- @version-anchor: v2.2 Top-Right Revision Badge -->
                     <button id="version-anchor-btn" onclick="toggleVersionAnchorDrawer()" class="touch-target px-2.5 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 border-2 border-indigo-400/70 text-xs font-black text-indigo-200 flex items-center gap-1 shrink-0 cursor-pointer active:scale-95 transition" title="檢視改版編號與喚回版本錨點">
                         <i class="fa-solid fa-anchor text-amber-400 text-xs"></i>
-                        <span id="version-badge-text" class="font-mono">v2.1</span>
+                        <span id="version-badge-text" class="font-mono">v2.2</span>
                         <i class="fa-solid fa-caret-down text-[10px] opacity-80"></i>
                     </button>
                 </div>
@@ -301,7 +301,7 @@
                     </div>
                 </div>
                 <div class="text-[11px] text-slate-400 leading-snug">
-                    目前執行：<span id="active-version-summary" class="text-amber-300 font-bold">v2.1（最新）</span>。點擊下方任一改版錨點或自訂現場快照即可立即喚回對應模式或狀態。
+                    目前執行：<span id="active-version-summary" class="text-amber-300 font-bold">v2.2（最新）</span>。點擊下方任一改版錨點或自訂現場快照即可立即喚回對應模式或狀態。
                 </div>
                 <div id="version-anchor-list" class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5"></div>
             </div>
@@ -333,7 +333,7 @@
                         <span class="text-[9px] text-slate-400">UN鍵盤</span>
                     </button>
                     <!-- Explicit Search Submit Button (Glove-friendly) -->
-                    <button id="search-submit-btn" onclick="handleSearchSubmit(false)" class="touch-target px-3 rounded-xl bg-orange-600 hover:bg-orange-500 border-2 border-orange-400 text-xs font-black text-white keep-white flex flex-col items-center justify-center leading-tight shrink-0 cursor-pointer active:scale-95 shadow" title="查詢內建或連動 Google 檢索">
+                    <button id="search-submit-btn" onclick="handleSearchSubmit(false)" class="touch-target px-3 rounded-xl bg-orange-600 hover:bg-orange-500 border-2 border-orange-400 text-xs font-black text-white keep-white flex flex-col items-center justify-center leading-tight shrink-0 cursor-pointer active:scale-95 shadow" title="查詢內建或直接 Google 搜尋引擎檢索（免 API Key）">
                         <i class="fa-solid fa-magnifying-glass text-sm"></i>
                         <span class="text-[9px] mt-0.5">查詢</span>
                     </button>
@@ -512,7 +512,35 @@
                 </div>
             </div>
 
-            <!-- Google Search Fallback / Direct Link Banner (Shown if API unavailable or local HTML without key) -->
+            <!-- Direct Google Search Engine Panel (No Gemini API Key Required) -->
+            <div id="google-direct-panel" class="hidden bg-sky-950/40 border-2 border-blue-500/70 rounded-2xl p-3.5 space-y-2.5 shadow-xl">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="text-xs sm:text-sm space-y-0.5 min-w-0">
+                        <div class="font-black text-sky-300 flex items-center gap-1.5">
+                            <i class="fa-brands fa-google text-blue-400"></i>
+                            <span id="google-direct-title" class="truncate">Google 搜尋引擎檢索（免 API Key）</span>
+                        </div>
+                        <p id="google-direct-desc" class="text-slate-200 text-xs leading-relaxed">未在內建 9 種常用物質中，請直接點選下方按鈕以 Google 搜尋引擎查詢繁體中文資料：</p>
+                    </div>
+                    <button onclick="document.getElementById('google-direct-panel').classList.add('hidden')" class="min-h-[36px] px-2.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-300 text-xs font-bold shrink-0 cursor-pointer">關閉</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <a id="direct-link-all" href="#" target="_blank" rel="noopener noreferrer" class="touch-target px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white keep-white text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 shadow">
+                        <i class="fa-brands fa-google"></i> Google 綜合檢索
+                    </a>
+                    <a id="direct-link-erg" href="#" target="_blank" rel="noopener noreferrer" class="touch-target px-3 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white keep-white text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 shadow">
+                        <i class="fa-solid fa-book-medical"></i> 查 ERG 2024 指南
+                    </a>
+                    <a id="direct-link-sds" href="#" target="_blank" rel="noopener noreferrer" class="touch-target px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white keep-white text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 shadow">
+                        <i class="fa-solid fa-file-pdf"></i> 查繁中 SDS 資料表
+                    </a>
+                    <a id="direct-link-chem" href="#" target="_blank" rel="noopener noreferrer" class="touch-target px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-slate-100 text-xs sm:text-sm font-black flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-biohazard text-amber-400"></i> 查環境部化學署/GHS
+                    </a>
+                </div>
+            </div>
+
+            <!-- Google Search Fallback / Direct Link Banner (Used when recalled to v2.1 API mode) -->
             <div id="google-fallback-banner" class="hidden bg-amber-950/40 border-2 border-amber-500/70 rounded-2xl p-3.5 space-y-2.5">
                 <div class="flex items-start justify-between gap-2">
                     <div class="text-xs sm:text-sm space-y-0.5">
@@ -844,14 +872,14 @@
                     <summary class="touch-target px-4 py-3 flex items-center justify-between cursor-pointer select-none font-extrabold text-sm sm:text-base text-indigo-300">
                         <span class="flex items-center gap-2.5">
                             <i class="fa-brands fa-google text-blue-400 w-5 text-center"></i>
-                            <span>線上加值：Google 即時檢索 ERG2024 / SDS</span>
+                            <span>Google 搜尋引擎直連（免 API Key）與官方連結</span>
                         </span>
                         <i class="fa-solid fa-chevron-down chev-icon text-slate-400 transition-transform"></i>
                     </summary>
                     <div class="px-4 pb-4 pt-3 border-t border-slate-800 space-y-3">
-                        <button onclick="fetchGoogleGroundedData(document.getElementById('hazmat-search-input').value.trim() || (currentSubstance.un + ' ' + currentSubstance.nameEn))" class="w-full touch-target px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white keep-white font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                        <button onclick="openDirectGoogleSearch(document.getElementById('hazmat-search-input').value.trim() || ((currentSubstance.un ? 'UN ' + currentSubstance.un + ' ' : '') + currentSubstance.nameZh), true)" class="w-full touch-target px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white keep-white font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer">
                             <i class="fa-brands fa-google"></i>
-                            <span>Google 即時檢索 ERG2024 & SDS</span>
+                            <span>直接以 Google 搜尋引擎檢索 ERG2024 & SDS</span>
                         </button>
 
                         <!-- Grounding Sources List -->
@@ -872,20 +900,20 @@
                             </a>
                         </div>
 
-                        <!-- Optional Local Gemini API Key Setting (For Standalone Downloaded HTML Use) -->
+                        <!-- Optional Local Gemini API Key Setting (Only needed for Photo AI Recognition) -->
                         <div class="pt-2.5 border-t border-slate-800 space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-xs font-extrabold text-slate-300 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-key text-amber-400"></i> 本機獨立 HTML 用 Gemini API Key（選填）
+                                    <i class="fa-solid fa-key text-amber-400"></i> Gemini API Key（選填・僅照片 AI 辨識用）
                                 </span>
                                 <span id="api-key-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">使用環境預設</span>
                             </div>
                             <div class="flex gap-2">
-                                <input id="gemini-api-key-input" type="password" autocomplete="off" placeholder="若下載成單機 HTML 使用，請貼上 Gemini API Key" class="flex-1 min-h-[44px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono outline-none focus:border-blue-500">
+                                <input id="gemini-api-key-input" type="password" autocomplete="off" placeholder="關鍵字搜尋已免金鑰；僅照片辨識選填" class="flex-1 min-h-[44px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono outline-none focus:border-blue-500">
                                 <button onclick="saveGeminiApiKey()" class="min-h-[44px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white keep-white text-xs font-black shrink-0 cursor-pointer">儲存</button>
                                 <button onclick="clearGeminiApiKey()" class="min-h-[44px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-xs font-bold shrink-0 cursor-pointer">清除</button>
                             </div>
-                            <p class="text-[11px] text-slate-400 leading-relaxed">僅儲存在您本機瀏覽器（localStorage），用於啟用 Google 引擎即時檢索 ERG 2024 / SDS、公司查證與照片 AI 辨識。</p>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">關鍵字搜尋已改為直接開啟 Google 搜尋引擎（完全免金鑰）；此欄位僅供下載單機 HTML 後使用「現場照片 AI 辨識」時選填。</p>
                         </div>
                     </div>
                 </details>
@@ -1614,7 +1642,7 @@
         ];
 
         // =========================================================================
-        // 2. BUILT-IN OFFLINE ERG 2024 GUIDE LIBRARY
+        // 2. BUILT-IN OFFLINE ERG 2024 GUIDE LIBRARY & RESPONDER CHECKLIST
         // =========================================================================
         const BUILTIN_GUIDES = {
             "124": {
@@ -1828,7 +1856,6 @@
             }
         };
 
-        // Updated Agency Name: 環境部化學物質管理署毒災應變隊
         const RESPONDER_CHECKLIST_ITEMS = [
             "確認上風處與高地位置建立指揮站 (ICP)",
             "望遠鏡辨識 UN 編號 / 危險標示，勿盲目接近",
@@ -1841,17 +1868,25 @@
         ];
 
         // =========================================================================
-        // 3. APPLICATION STATE & VERSION ANCHORS (@version-anchor: v2.1)
+        // 3. APPLICATION STATE & VERSION ANCHORS (@version-anchor: v2.2)
         // =========================================================================
-        const APP_VERSION = "v2.1";
+        const APP_VERSION = "v2.2";
         const VERSION_ANCHORS = [
+            {
+                id: "v2.2",
+                tag: "v2.2",
+                date: "2026-12-16",
+                title: "免 API Key 直接 Google 搜尋引擎檢索",
+                desc: "關鍵字查詢不需 Gemini API Key，直接連動 Google 搜尋引擎查詢 ERG 2024、繁中 SDS 與環境部化學署資料。",
+                features: { autoStreetSync: true, compassEnabled: true, directGoogleSearch: true }
+            },
             {
                 id: "v2.1",
                 tag: "v2.1",
                 date: "2026-12-16",
                 title: "版本錨點＋GPS風向即時更新街道",
-                desc: "右上角新增改版編號與版本錨點喚回；GPS定位後快取周邊圖資，隨8方位/羅盤風向即時更新受影響街道與敏感設施。",
-                features: { autoStreetSync: true, compassEnabled: true }
+                desc: "右上角新增改版編號與版本錨點喚回；GPS定位後快取周邊圖資，隨8方位/羅盤風向即時更新受影響街道與敏感設施（使用 Gemini API 檢索）。",
+                features: { autoStreetSync: true, compassEnabled: true, directGoogleSearch: false }
             },
             {
                 id: "v2.0",
@@ -1859,7 +1894,7 @@
                 date: "2026-12-15",
                 title: "行動保命卡＋手機羅盤＋一鍵匯出Google街道疏散圖",
                 desc: "30秒保命卡、手機羅盤定向、Google街道截圖匯出PNG/HTML、照片AI辨識與尾碼P聚合警示（街道為手動掃描）。",
-                features: { autoStreetSync: false, compassEnabled: true }
+                features: { autoStreetSync: false, compassEnabled: true, directGoogleSearch: false }
             },
             {
                 id: "v1.5",
@@ -1867,7 +1902,7 @@
                 date: "2026-12-14",
                 title: "純8方位風向＋離線精簡模式",
                 desc: "關閉自動街道掃描與羅盤，專注於手動8方位風向與離線 ERG 2024 快速查詢。",
-                features: { autoStreetSync: false, compassEnabled: false }
+                features: { autoStreetSync: false, compassEnabled: false, directGoogleSearch: true }
             }
         ];
 
@@ -1882,6 +1917,7 @@
 
         let activeVersionId = APP_VERSION;
         let autoStreetSyncEnabled = true;
+        let directGoogleSearchMode = true;
         let cachedOsmArea = null; // { lat, lng, radius, elements, fetchedAt }
         let streetFetchInFlight = false;
         let streetRefetchTimer = null;
@@ -2223,6 +2259,7 @@
             if (!target) return;
             activeVersionId = target.id;
             autoStreetSyncEnabled = Boolean(target.features?.autoStreetSync);
+            directGoogleSearchMode = Boolean(target.features?.directGoogleSearch);
             updateAutoStreetSyncUI();
             if (!target.features?.compassEnabled && compassActive) {
                 stopMobileCompass();
@@ -2617,9 +2654,14 @@
                     toggleQuickGrid(false);
                     showToast(`UN ${exact.un} ${exact.nameZh}（內建離線秒查）`, "success");
                     return;
-                } else if (navigator.onLine) {
+                } else {
                     clearSearchSuggestions();
-                    fetchGoogleGroundedData(`UN ${trimmed}`);
+                    if (directGoogleSearchMode) {
+                        showDirectGoogleSearchPanel(`UN ${trimmed}`);
+                        showToast(`UN ${trimmed} 非內建常用物質，已備妥 Google 搜尋引擎直連按鈕`, "info");
+                    } else if (navigator.onLine) {
+                        fetchGoogleGroundedData(`UN ${trimmed}`);
+                    }
                     return;
                 }
             }
@@ -2647,19 +2689,70 @@
                 `;
             }).join("");
 
-            // Always include Google live search option at bottom of suggestions
+            // Always include direct Google Search Engine option at bottom of suggestions (No API Key)
             html += `
-                <button onclick="handleSearchSubmit(true)" class="w-full min-h-[52px] px-3.5 py-2.5 bg-indigo-950/60 hover:bg-indigo-900/60 flex items-center justify-between gap-2 text-left cursor-pointer">
-                    <div class="flex items-center gap-2 text-xs sm:text-sm font-black text-indigo-200">
-                        <i class="fa-brands fa-google text-sky-400"></i>
-                        <span>以 Google 即時檢索「${escapeHtml(trimmed)}」ERG 2024 & SDS</span>
+                <button onclick="handleSearchSubmit(true)" class="w-full min-h-[52px] px-3.5 py-2.5 bg-blue-950/70 hover:bg-blue-900/70 flex items-center justify-between gap-2 text-left cursor-pointer">
+                    <div class="flex items-center gap-2 text-xs sm:text-sm font-black text-sky-200">
+                        <i class="fa-brands fa-google text-blue-400"></i>
+                        <span>直接以 Google 搜尋引擎檢索「${escapeHtml(trimmed)}」（免 API Key）</span>
                     </div>
-                    <i class="fa-solid fa-arrow-right text-sky-400 text-xs"></i>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-sky-400 text-xs"></i>
                 </button>
             `;
 
             box.innerHTML = html;
             box.classList.remove("hidden");
+        }
+
+        function buildGoogleSearchUrls(query) {
+            const q = String(query || "").trim();
+            return {
+                all: `https://www.google.com/search?hl=zh-TW&q=${encodeURIComponent(`${q} ERG 2024 SDS 安全資料表 繁體中文`)}`,
+                erg: `https://www.google.com/search?hl=zh-TW&q=${encodeURIComponent(`"ERG 2024" ${q} 指南 隔離距離`)}`,
+                sds: `https://www.google.com/search?hl=zh-TW&q=${encodeURIComponent(`${q} SDS 安全資料表 繁體中文`)}`,
+                chem: `https://www.google.com/search?hl=zh-TW&q=${encodeURIComponent(`${q} 毒性化學物質 環境部化學物質管理署 GHS`)}`
+            };
+        }
+
+        function showDirectGoogleSearchPanel(query) {
+            const q = String(query || "").trim();
+            if (!q) return null;
+            const urls = buildGoogleSearchUrls(q);
+            const panel = document.getElementById("google-direct-panel");
+            const titleEl = document.getElementById("google-direct-title");
+            const descEl = document.getElementById("google-direct-desc");
+            const linkAll = document.getElementById("direct-link-all");
+            const linkErg = document.getElementById("direct-link-erg");
+            const linkSds = document.getElementById("direct-link-sds");
+            const linkChem = document.getElementById("direct-link-chem");
+
+            if (titleEl) titleEl.textContent = `Google 搜尋引擎：「${q}」（免 API Key）`;
+            if (descEl) descEl.textContent = `已備妥「${q}」之繁體中文 Google 搜尋連結，點擊下方按鈕即可直接查閱 ERG 2024、SDS 與危害資訊：`;
+            if (linkAll) linkAll.href = urls.all;
+            if (linkErg) linkErg.href = urls.erg;
+            if (linkSds) linkSds.href = urls.sds;
+            if (linkChem) linkChem.href = urls.chem;
+            if (panel) panel.classList.remove("hidden");
+            return urls;
+        }
+
+        function openDirectGoogleSearch(query, autoOpenTab = true) {
+            const q = String(query || "").trim();
+            if (!q) return;
+            const urls = showDirectGoogleSearchPanel(q);
+            if (!urls) return;
+            if (!navigator.onLine) {
+                showToast("目前離線中，無法開啟 Google 搜尋引擎", "warning");
+                return;
+            }
+            if (autoOpenTab) {
+                const win = window.open(urls.all, "_blank", "noopener,noreferrer");
+                if (win) {
+                    showToast(`已直接開啟 Google 搜尋引擎查詢「${q}」`, "success");
+                } else {
+                    showToast(`瀏覽器攔截自動開啟，請直接點擊上方「Google 綜合檢索」按鈕`, "info");
+                }
+            }
         }
 
         function handleSearchSubmit(forceGoogle = false) {
@@ -2682,6 +2775,8 @@
                     (s.aliases || []).some(a => a.toLowerCase() === q.toLowerCase())
                 );
                 if (exact) {
+                    const directPanel = document.getElementById("google-direct-panel");
+                    if (directPanel) directPanel.classList.add("hidden");
                     selectSubstance(exact, true);
                     toggleQuickGrid(false);
                     showToast(`已載入內建資料：UN ${exact.un} ${exact.nameZh}`, "success");
@@ -2689,23 +2784,10 @@
                 }
             }
 
-            fetchGoogleGroundedData(q);
-        }
-
-        // =========================================================================
-        // 7. LIFE-SAVING CARD (保命卡) & SDS RENDERING
-        // =========================================================================
-        function selectSubstance(sub, saveRecent = true) {
-            if (!sub) return;
-            currentSubstance = sub;
-            if (saveRecent) addRecentSearch(sub);
-            renderLifeSavingCard();
-            renderGuide(sub.guide);
-            if (mapInitialized) updateMapOverlays(true);
-            // Update inline report if currently open
-            const reportBox = document.getElementById("inline-report-box");
-            if (reportBox && !reportBox.classList.contains("hidden")) {
-                generateInlineIncidentReport();
+            if (directGoogleSearchMode) {
+                openDirectGoogleSearch(q, true);
+            } else {
+                fetchGoogleGroundedData(q);
             }
         }
 
@@ -2761,6 +2843,30 @@
             const padNight = t.night ?? null;
             const activePad = timeOfDay === "day" ? padDay : padNight;
             return { iid, padDay, padNight, activePad };
+        }
+
+        // =========================================================================
+        // 7. SUBSTANCE SELECTION & LIFE-SAVING CARD RENDERING
+        // =========================================================================
+        function selectSubstance(sub, saveRecent = true) {
+            if (!sub) return;
+            currentSubstance = sub;
+            exportedCombinedDataUrl = "";
+            exportedMapOnlyDataUrl = "";
+            if (saveRecent) addRecentSearch(sub);
+
+            renderLifeSavingCard();
+            renderGuide(sub.guide);
+            if (mapInitialized) updateMapOverlays(true);
+            refreshShareTextIfOpen();
+
+            const reportBox = document.getElementById("inline-report-box");
+            if (reportBox && !reportBox.classList.contains("hidden")) {
+                generateInlineIncidentReport();
+            }
+            if (autoStreetSyncEnabled && cachedOsmArea) {
+                recomputeAffectedStreetsFromCache(true);
+            }
         }
 
         function renderLifeSavingCard() {
@@ -4649,7 +4755,7 @@
             updateOnlineStatus();
             updateApiKeyStatusUI();
             updateAutoStreetSyncUI();
-            updateVersionBadgeUI(APP_VERSION, `${APP_VERSION}（最新・GPS風向即時更新街道）`);
+            updateVersionBadgeUI(APP_VERSION, `${APP_VERSION}（最新・免API Key直接Google搜尋引擎）`);
             window.addEventListener("online", updateOnlineStatus);
             window.addEventListener("offline", updateOnlineStatus);
 
