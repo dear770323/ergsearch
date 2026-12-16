@@ -9,6 +9,8 @@
     <!-- Leaflet CSS & JS for Interactive Street Map -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <!-- Tesseract.js v5 for Standalone Client-Side OCR (Zero API Key Required) -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" crossorigin=""></script>
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" />
     <!-- Google Fonts: Inter & Noto Sans TC -->
@@ -55,21 +57,18 @@
             color: var(--text-primary);
             overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
-            padding-bottom: 84px; /* Space for fixed bottom nav */
+            padding-bottom: 84px;
         }
 
-        /* Guarantee glove-friendly touch targets (>=48x48px) */
         .touch-target {
             min-height: 48px;
             min-width: 48px;
         }
 
-        /* Custom scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: var(--bg-main); }
         ::-webkit-scrollbar-thumb { background: #475569; border-radius: 9999px; }
 
-        /* Leaflet map styling */
         .leaflet-container {
             background: #1e293b;
             font-family: 'Inter', 'Noto Sans TC', sans-serif;
@@ -92,7 +91,6 @@
             100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
         }
 
-        /* Polymerization (P) high-visibility pulse border */
         @keyframes pulse-poly {
             0%, 100% { box-shadow: 0 0 0 0 rgba(217, 70, 239, 0.55); }
             50% { box-shadow: 0 0 0 6px rgba(217, 70, 239, 0); }
@@ -101,7 +99,6 @@
             animation: pulse-poly 2s infinite;
         }
 
-        /* Map permanent distance badges */
         .map-dist-badge {
             display: inline-flex;
             align-items: center;
@@ -124,7 +121,6 @@
             color: #ffffff;
         }
 
-        /* Bottom Nav Active State */
         .bnav-active {
             color: #fb923c !important;
             background-color: rgba(249, 115, 22, 0.14);
@@ -134,7 +130,6 @@
             background-color: #ffedd5;
         }
 
-        /* High-Contrast Sunlight Mode (Light Theme) Overrides */
         html[data-theme="light"] .bg-slate-950,
         html[data-theme="light"] .bg-slate-950\/95,
         html[data-theme="light"] .bg-slate-950\/90,
@@ -233,7 +228,6 @@
             color: #86198f !important;
         }
 
-        /* Accordion chevron rotation */
         details[open] summary .chev-icon {
             transform: rotate(180deg);
         }
@@ -267,27 +261,26 @@
                             <h1 class="text-sm sm:text-base font-black tracking-tight text-white truncate">HAZMAT ERG 2024</h1>
                             <span id="online-pill" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shrink-0">線上</span>
                         </div>
-                        <p class="text-[11px] text-slate-400 truncate">化災現場快速應變・SDS・TIH封鎖</p>
+                        <p class="text-[11px] text-slate-400 truncate">獨立網站版・化災應變・SDS・TIH封鎖</p>
                     </div>
                 </div>
 
                 <!-- Right Controls: Theme Toggle + Top-Right Revision Anchor Badge -->
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <!-- Night / Sunlight High-Contrast Switcher (>=48px) -->
                     <button id="theme-toggle-btn" onclick="toggleTheme()" class="touch-target px-2.5 sm:px-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-xs font-extrabold text-slate-100 flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition" title="切換夜間模式 / 強光高對比模式">
                         <i id="theme-icon" class="fa-solid fa-sun text-amber-400 text-base"></i>
                         <span id="theme-label" class="hidden sm:inline">強光模式</span>
                     </button>
-                    <!-- @version-anchor: v2.4 Top-Right Revision Badge -->
+                    <!-- @version-anchor: v2.5 Top-Right Revision Badge -->
                     <button id="version-anchor-btn" onclick="toggleVersionAnchorDrawer()" class="touch-target px-2.5 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 border-2 border-indigo-400/70 text-xs font-black text-indigo-200 flex items-center gap-1 shrink-0 cursor-pointer active:scale-95 transition" title="檢視改版編號與喚回版本錨點">
                         <i class="fa-solid fa-anchor text-amber-400 text-xs"></i>
-                        <span id="version-badge-text" class="font-mono">v2.4</span>
+                        <span id="version-badge-text" class="font-mono">v2.5</span>
                         <i class="fa-solid fa-caret-down text-[10px] opacity-80"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- Inline Version Anchor & Revision Recall Drawer (No modal popup) -->
+            <!-- Inline Version Anchor & Revision Recall Drawer -->
             <div id="version-anchor-drawer" class="hidden bg-slate-900 border-2 border-indigo-500/70 rounded-2xl p-3 space-y-2.5 shadow-2xl">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <div class="flex items-center gap-2">
@@ -304,12 +297,12 @@
                     </div>
                 </div>
                 <div class="text-[11px] text-slate-400 leading-snug">
-                    目前執行：<span id="active-version-summary" class="text-amber-300 font-bold">v2.4（最新）</span>。點擊下方任一改版錨點或自訂現場快照即可立即喚回對應模式或狀態。
+                    目前執行：<span id="active-version-summary" class="text-amber-300 font-bold">v2.5（獨立網站零金鑰自主運作版）</span>。點擊下方任一改版錨點或自訂現場快照即可立即喚回。
                 </div>
                 <div id="version-anchor-list" class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5"></div>
             </div>
 
-            <!-- Permanent Sticky Search Bar (Always visible at top) -->
+            <!-- Permanent Sticky Search Bar -->
             <div class="relative">
                 <div class="flex items-stretch gap-2">
                     <div class="relative flex-1">
@@ -325,22 +318,18 @@
                             oninput="handleSearchInput(this.value)"
                             onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleSearchSubmit(false); }"
                         >
-                        <!-- Clear Button -->
                         <button id="search-clear-btn" onclick="clearSearchInput()" class="hidden absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 rounded-lg text-slate-400 hover:text-white flex items-center justify-center cursor-pointer" aria-label="清除搜尋">
                             <i class="fa-solid fa-circle-xmark text-lg"></i>
                         </button>
                     </div>
-                    <!-- Keyboard Mode Toggle (Numeric UN vs Text) -->
                     <button id="kbd-mode-btn" onclick="toggleKeyboardInputMode()" class="touch-target px-2.5 rounded-xl bg-slate-800 border-2 border-slate-700 text-xs font-black text-amber-300 flex flex-col items-center justify-center leading-tight shrink-0 cursor-pointer active:scale-95" title="切換純數字 UN 鍵盤 / 文字鍵盤">
                         <span id="kbd-mode-label">123</span>
                         <span class="text-[9px] text-slate-400">UN鍵盤</span>
                     </button>
-                    <!-- Explicit Search Submit Button (Glove-friendly) -->
-                    <button id="search-submit-btn" onclick="handleSearchSubmit(false)" class="touch-target px-3 rounded-xl bg-orange-600 hover:bg-orange-500 border-2 border-orange-400 text-xs font-black text-white keep-white flex flex-col items-center justify-center leading-tight shrink-0 cursor-pointer active:scale-95 shadow" title="頁內查詢並自動聯動匯入辨識物質（不轉跳頁面、免 API Key）">
+                    <button id="search-submit-btn" onclick="handleSearchSubmit(false)" class="touch-target px-3 rounded-xl bg-orange-600 hover:bg-orange-500 border-2 border-orange-400 text-xs font-black text-white keep-white flex flex-col items-center justify-center leading-tight shrink-0 cursor-pointer active:scale-95 shadow" title="頁內查詢並自動聯動匯入辨識物質">
                         <i class="fa-solid fa-magnifying-glass text-sm"></i>
                         <span class="text-[9px] mt-0.5">查詢</span>
                     </button>
-                    <!-- Quick Photo Recognition Toggle Button -->
                     <button id="photo-panel-toggle-btn" onclick="togglePhotoRecognitionPanel()" class="touch-target px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 border-2 border-indigo-400 text-xs font-black text-white keep-white flex flex-col items-center justify-center leading-tight shrink-0 cursor-pointer active:scale-95" title="拍照或匯入照片辨識槽體、GHS、CNS15030、CAS與公司資訊">
                         <i class="fa-solid fa-camera text-sm"></i>
                         <span class="text-[9px] mt-0.5">拍/匯入</span>
@@ -353,7 +342,7 @@
         </div>
     </header>
 
-    <!-- Main Content Container (Mobile-first 375px optimized, responsive up to max-w-5xl) -->
+    <!-- Main Content Container -->
     <main class="flex-1 w-full max-w-5xl mx-auto px-3 py-3 space-y-4">
 
         <!-- =================================================================== -->
@@ -361,9 +350,7 @@
         <!-- =================================================================== -->
         <section id="panel-search" class="space-y-4">
 
-            <!-- =============================================================== -->
-            <!-- PHOTO IMPORT & AI RECOGNITION INTERFACE (槽體/GHS/CNS15030/公司)  -->
-            <!-- =============================================================== -->
+            <!-- PHOTO IMPORT & STANDALONE CLIENT-SIDE OCR RECOGNITION INTERFACE -->
             <div id="photo-recognition-panel" class="hidden bg-slate-900 border-2 border-indigo-500/70 rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-2xl">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
@@ -371,8 +358,8 @@
                             <i class="fa-solid fa-camera-retro text-base"></i>
                         </div>
                         <div>
-                            <h2 class="text-sm sm:text-base font-black text-white">現場照片 AI 辨識（槽體・GHS・CNS15030・公司）</h2>
-                            <p class="text-[11px] text-slate-400">辨識槽車外觀、UN/CAS、中英文數字，並以 Google 查證公司聯絡資訊</p>
+                            <h2 class="text-sm sm:text-base font-black text-white">現場照片辨識（免金鑰瀏覽器 OCR・槽體・GHS・公司）</h2>
+                            <p class="text-[11px] text-slate-400">直接於本機辨識標示牌色彩、UN/CAS、中英文與公司名稱並查證登記資料</p>
                         </div>
                     </div>
                     <button onclick="togglePhotoRecognitionPanel(false)" class="touch-target px-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 text-xs font-extrabold shrink-0 cursor-pointer" aria-label="收合照片辨識">
@@ -380,11 +367,9 @@
                     </button>
                 </div>
 
-                <!-- Hidden File Inputs: Direct Camera & Photo Gallery -->
                 <input id="photo-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoFileSelect(this)">
                 <input id="photo-gallery-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoFileSelect(this)">
 
-                <!-- Large Glove-Friendly Upload Buttons -->
                 <div class="grid grid-cols-2 gap-2.5">
                     <button onclick="document.getElementById('photo-camera-input').click()" class="min-h-[54px] px-3 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white keep-white font-black text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-95 shadow-lg">
                         <i class="fa-solid fa-camera text-base"></i>
@@ -396,7 +381,6 @@
                     </button>
                 </div>
 
-                <!-- Photo Preview & Action Bar -->
                 <div id="photo-preview-wrap" class="hidden space-y-2.5 pt-2 border-t border-slate-800">
                     <div class="relative rounded-xl overflow-hidden bg-slate-950 border border-slate-700 max-h-60 flex items-center justify-center">
                         <img id="photo-preview-img" src="" alt="匯入的現場照片預覽" class="max-h-60 w-auto object-contain">
@@ -406,11 +390,10 @@
                     </div>
                     <button id="photo-reanalyze-btn" onclick="runPhotoRecognition()" class="w-full min-h-[48px] px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white keep-white font-black text-sm flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        <span>重新進行 AI 影像辨識</span>
+                        <span>重新執行影像辨識</span>
                     </button>
                 </div>
 
-                <!-- Recognition Loading State -->
                 <div id="photo-loading-box" class="hidden bg-indigo-950/60 border-2 border-indigo-400/60 rounded-xl p-3.5 flex items-center gap-3">
                     <div class="w-7 h-7 rounded-full border-4 border-indigo-400/30 border-t-indigo-400 animate-spin shrink-0"></div>
                     <div class="text-xs sm:text-sm">
@@ -419,9 +402,7 @@
                     </div>
                 </div>
 
-                <!-- Recognition Results Display -->
                 <div id="photo-result-box" class="hidden space-y-3 pt-2 border-t border-slate-800">
-                    <!-- Auto-imported Chemical Status & Quick Actions Bar -->
                     <div id="photo-chem-action-bar" class="hidden bg-orange-950/50 border-2 border-orange-500 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
                         <div class="min-w-0 flex-1">
                             <div id="photo-chem-status-label" class="text-[11px] font-extrabold text-orange-300">辨識到危害物質標記</div>
@@ -437,9 +418,7 @@
                         </div>
                     </div>
 
-                    <!-- 4 Structured Recognition Cards -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
-                        <!-- Tank / Container Appearance -->
                         <div class="bg-slate-950/80 border border-slate-700 rounded-xl p-3 space-y-1">
                             <div class="font-black text-amber-300 flex items-center gap-1.5">
                                 <i class="fa-solid fa-truck-droplet"></i> 槽體 / 容器外觀研判
@@ -447,7 +426,6 @@
                             <p id="photo-res-tank" class="text-slate-200 leading-relaxed font-medium">-</p>
                         </div>
 
-                        <!-- GHS & CNS 15030 -->
                         <div class="bg-slate-950/80 border border-slate-700 rounded-xl p-3 space-y-1.5">
                             <div class="font-black text-red-300 flex items-center gap-1.5">
                                 <i class="fa-solid fa-triangle-exclamation"></i> GHS / CNS 15030 標示
@@ -456,7 +434,6 @@
                             <p id="photo-res-cns" class="text-slate-200 leading-relaxed font-medium">-</p>
                         </div>
 
-                        <!-- CAS / UN / Text & Numbers -->
                         <div class="bg-slate-950/80 border border-slate-700 rounded-xl p-3 space-y-1 sm:col-span-2">
                             <div class="font-black text-sky-300 flex items-center gap-1.5">
                                 <i class="fa-solid fa-font"></i> 辨識文字（UN / CAS No. / 中英文 / 數字）
@@ -466,11 +443,10 @@
                         </div>
                     </div>
 
-                    <!-- Company Info Lookup via Google Search -->
                     <div id="photo-company-section" class="hidden bg-sky-950/40 border-2 border-sky-500/60 rounded-xl p-3.5 space-y-2.5">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <div class="font-black text-sky-300 text-sm flex items-center gap-1.5">
-                                <i class="fa-solid fa-building"></i> 辨識公司資訊（Google 即時查證）
+                                <i class="fa-solid fa-building"></i> 辨識公司資訊（商工登記與 Google 查證）
                             </div>
                             <span id="photo-company-status" class="text-[11px] font-bold text-sky-200">查證中...</span>
                         </div>
@@ -479,9 +455,8 @@
                 </div>
             </div>
 
-            <!-- View Toggle: Back to Home Search Grid when viewing result, or Quick Access -->
+            <!-- View Toggle: Back to Home Search Grid or Quick Access -->
             <div id="home-quick-access" class="space-y-4">
-                <!-- Recent Searches (Up to 5 in localStorage) -->
                 <div id="recent-searches-box" class="hidden space-y-2">
                     <div class="flex items-center justify-between">
                         <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
@@ -492,7 +467,6 @@
                     <div id="recent-chips" class="flex flex-wrap gap-2"></div>
                 </div>
 
-                <!-- Common Substances Grid (>=56px high buttons, red TIH badge) -->
                 <div class="space-y-2">
                     <div class="flex items-center justify-between">
                         <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
@@ -515,7 +489,7 @@
                 </div>
             </div>
 
-            <!-- In-Page Auto-Import Result & Optional Google Reference Panel (No Auto-Redirect) -->
+            <!-- In-Page Auto-Import Result & Optional Google Reference Panel -->
             <div id="google-direct-panel" class="hidden bg-sky-950/40 border-2 border-blue-500/70 rounded-2xl p-3.5 space-y-2.5 shadow-xl">
                 <div class="flex items-start justify-between gap-2">
                     <div class="text-xs sm:text-sm space-y-0.5 min-w-0">
@@ -544,7 +518,7 @@
                 </div>
             </div>
 
-            <!-- Google Search Fallback / Direct Link Banner (Used when recalled to v2.1 API mode) -->
+            <!-- Google Search Fallback Banner (For optional v2.1 API mode) -->
             <div id="google-fallback-banner" class="hidden bg-amber-950/40 border-2 border-amber-500/70 rounded-2xl p-3.5 space-y-2.5">
                 <div class="flex items-start justify-between gap-2">
                     <div class="text-xs sm:text-sm space-y-0.5">
@@ -552,7 +526,7 @@
                             <i class="fa-solid fa-triangle-exclamation"></i>
                             <span id="google-fallback-title">Google 即時 API 檢索暫時受限</span>
                         </div>
-                        <p id="google-fallback-desc" class="text-slate-200 text-xs leading-relaxed">可直接點擊下方按鈕開啟 Google 引擎查證，或設定 Gemini API Key 啟用本機自動檢索。</p>
+                        <p id="google-fallback-desc" class="text-slate-200 text-xs leading-relaxed">可直接點擊下方按鈕開啟 Google 引擎查證，或切換至 v2.5 獨立免金鑰聯動模式。</p>
                     </div>
                     <button onclick="document.getElementById('google-fallback-banner').classList.add('hidden')" class="min-h-[36px] px-2.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-300 text-xs font-bold shrink-0 cursor-pointer">關閉</button>
                 </div>
@@ -570,11 +544,9 @@
             </div>
 
             <!-- =============================================================== -->
-            <!-- FIRST-SCREEN LIFE-SAVING CARD (保命卡 - 不用捲動就看到所有保命資訊) -->
+            <!-- FIRST-SCREEN LIFE-SAVING CARD (保命卡)                           -->
             <!-- =============================================================== -->
             <div id="lifesaving-card" class="bg-slate-900 border-2 border-slate-700 rounded-2xl overflow-hidden shadow-2xl">
-
-                <!-- 1. Substance Name + UN Number + GUIDE Number (Largest Typography) -->
                 <div class="p-3.5 sm:p-5 bg-slate-950/80 border-b-2 border-slate-800 space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0 flex-1">
@@ -589,7 +561,6 @@
                                 <span id="card-cas" class="font-mono">CAS: 7782-50-5</span>
                             </div>
                         </div>
-                        <!-- Action Buttons Beside Substance Name: Incident Report + Change Substance -->
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button id="card-report-btn" onclick="toggleInlineIncidentReport()" class="touch-target px-2.5 sm:px-3 rounded-xl bg-orange-600 hover:bg-orange-500 border-2 border-orange-400 text-xs font-black text-white keep-white flex flex-col items-center justify-center shrink-0 cursor-pointer active:scale-95 shadow-md" title="展開/產生現場應變通報簡報">
                                 <i class="fa-solid fa-clipboard-list text-sm mb-0.5"></i>
@@ -602,7 +573,7 @@
                         </div>
                     </div>
 
-                    <!-- Inline Incident Report Drawer (Directly beneath substance name, no modal) -->
+                    <!-- Inline Incident Report Drawer -->
                     <div id="inline-report-box" class="hidden space-y-2.5 pt-2.5 border-t border-slate-800">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <span class="text-xs font-black text-orange-300 flex items-center gap-1.5">
@@ -625,7 +596,6 @@
                         </div>
                         <textarea id="incident-report-text" rows="9" readonly class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-mono text-xs leading-relaxed outline-none"></textarea>
 
-                        <!-- Evacuation Map Capture & Export Preview Box -->
                         <div id="export-map-loading" class="hidden bg-emerald-950/50 border-2 border-emerald-500/60 rounded-xl p-3 flex items-center gap-2.5 text-xs font-bold text-emerald-200">
                             <div class="w-6 h-6 rounded-full border-3 border-emerald-400/30 border-t-emerald-400 animate-spin shrink-0"></div>
                             <span>正在擷取封鎖地圖（Google 街道）洩漏區域截圖並合成簡報圖卡...</span>
@@ -662,7 +632,7 @@
                     </div>
                 </div>
 
-                <!-- 2. Full-width RED TIH Warning Banner (Visible when TIH = true) -->
+                <!-- 2. Full-width RED TIH Warning Banner -->
                 <div id="tih-warning-banner" class="bg-red-600 text-white keep-white px-4 py-2.5 flex items-center justify-between gap-2 border-b-2 border-red-400">
                     <div class="flex items-center gap-2 font-black text-base sm:text-lg tracking-wide">
                         <i class="fa-solid fa-skull-crossbones text-xl"></i>
@@ -670,7 +640,6 @@
                     </div>
                     <span class="px-2 py-0.5 rounded bg-red-950/70 text-white keep-white text-[11px] font-extrabold border border-white/40">ERG 2024 表1</span>
                 </div>
-                <!-- Non-TIH Hazard Status Bar (Color-blind safe text + icon) -->
                 <div id="non-tih-banner" class="hidden bg-amber-500/20 border-b-2 border-amber-500/50 px-4 py-2 flex items-center justify-between gap-2 text-amber-300 font-extrabold text-sm">
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-triangle-exclamation"></i>
@@ -679,7 +648,7 @@
                     <span id="non-tih-guide-tag" class="text-xs font-mono">GUIDE 128</span>
                 </div>
 
-                <!-- 2B. Full-width POLYMERIZATION (P) Warning Banner (Visible when Guide ends with P or polymerization hazard) -->
+                <!-- 2B. Full-width POLYMERIZATION (P) Warning Banner -->
                 <div id="polymerization-warning-banner" class="hidden bg-gradient-to-r from-fuchsia-700 via-purple-700 to-fuchsia-700 text-white keep-white px-4 py-3 border-b-2 border-fuchsia-300 poly-alert-ring space-y-1">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <div class="flex items-center gap-2 font-black text-base sm:text-lg tracking-wide">
@@ -695,7 +664,7 @@
                 </div>
 
                 <div class="p-3.5 sm:p-5 space-y-3.5">
-                    <!-- 3. Isolation & Downwind Distances (Auto Day/Night + Small/Large Toggle) -->
+                    <!-- 3. Isolation & Downwind Distances -->
                     <div class="space-y-2">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <div class="flex items-center gap-1.5 text-xs font-extrabold text-slate-300">
@@ -705,16 +674,13 @@
                                     <i class="fa-solid fa-sun"></i> 目前：白天
                                 </span>
                             </div>
-                            <!-- Small / Large Spill Toggle (Large glove-friendly buttons) -->
                             <div class="grid grid-cols-2 gap-1.5">
                                 <button id="card-btn-small" onclick="setSpillSize('small')" class="min-h-[40px] px-3 rounded-lg text-xs font-black border-2 bg-orange-600 text-white keep-white border-orange-400 cursor-pointer">小量 ≤208L</button>
                                 <button id="card-btn-large" onclick="setSpillSize('large')" class="min-h-[40px] px-3 rounded-lg text-xs font-black border-2 bg-slate-800 text-slate-300 border-slate-700 cursor-pointer">大量 >208L</button>
                             </div>
                         </div>
 
-                        <!-- Distance Metrics Grid -->
                         <div class="grid grid-cols-3 gap-2">
-                            <!-- Initial Isolation -->
                             <div class="bg-red-950/70 border-2 border-red-500 rounded-xl p-2.5 text-center">
                                 <div class="text-[11px] font-extrabold text-red-300 flex items-center justify-center gap-1">
                                     <i class="fa-solid fa-ban"></i> 初始隔離
@@ -722,7 +688,6 @@
                                 <div id="card-dist-iid" class="text-xl sm:text-2xl font-black text-white font-mono mt-0.5 leading-tight">60 m</div>
                                 <div class="text-[10px] font-bold text-red-300 mt-0.5">紅區全向</div>
                             </div>
-                            <!-- Downwind Day -->
                             <div id="card-box-day" class="bg-orange-950/50 border-2 border-orange-500 rounded-xl p-2.5 text-center transition">
                                 <div class="text-[11px] font-extrabold text-orange-300 flex items-center justify-center gap-1">
                                     <i class="fa-solid fa-sun"></i> 下風(白天)
@@ -730,7 +695,6 @@
                                 <div id="card-dist-day" class="text-xl sm:text-2xl font-black text-white font-mono mt-0.5 leading-tight">0.4 km</div>
                                 <div id="card-tag-day" class="text-[10px] font-black text-amber-300 mt-0.5">★ 適用中</div>
                             </div>
-                            <!-- Downwind Night -->
                             <div id="card-box-night" class="bg-slate-950/80 border-2 border-slate-700 rounded-xl p-2.5 text-center transition">
                                 <div class="text-[11px] font-extrabold text-sky-300 flex items-center justify-center gap-1">
                                     <i class="fa-solid fa-moon"></i> 下風(夜間)
@@ -742,7 +706,7 @@
                         <div id="card-dist-source" class="text-[11px] text-slate-400 font-medium text-right">來源：ERG 2024 Table 1（綠色頁面）</div>
                     </div>
 
-                    <!-- 4. Mandatory PPE (High visibility) -->
+                    <!-- 4. Mandatory PPE -->
                     <div class="bg-sky-950/40 border-2 border-sky-500/60 rounded-xl p-3 flex items-start gap-2.5">
                         <div class="w-9 h-9 rounded-lg bg-sky-600 text-white keep-white flex items-center justify-center shrink-0 mt-0.5">
                             <i class="fa-solid fa-mask-ventilator text-base"></i>
@@ -753,7 +717,7 @@
                         </div>
                     </div>
 
-                    <!-- 5. Top 3 Absolute Prohibitions (絕對禁止) -->
+                    <!-- 5. Top 3 Absolute Prohibitions -->
                     <div class="bg-red-950/50 border-2 border-red-500/70 rounded-xl p-3 space-y-1.5">
                         <div class="text-xs font-black text-red-300 flex items-center gap-1.5 uppercase tracking-wide">
                             <i class="fa-solid fa-hand text-red-400"></i> 絕對禁止（現場保命紅線）
@@ -761,7 +725,7 @@
                         <ul id="card-prohibitions" class="space-y-1.5 text-sm sm:text-base font-extrabold text-white"></ul>
                     </div>
 
-                    <!-- 6. Primary One-Tap CTA: Go to Isolation Map (>=56px high) -->
+                    <!-- 6. Primary One-Tap CTA -->
                     <button onclick="switchTab('tih')" class="w-full min-h-[56px] px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white keep-white font-black text-base sm:text-lg shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2.5 cursor-pointer active:scale-[0.98] transition">
                         <i class="fa-solid fa-map-location-dot text-xl"></i>
                         <span>前往封鎖地圖（定位與警戒範圍）</span>
@@ -771,7 +735,7 @@
             </div>
 
             <!-- =============================================================== -->
-            <!-- COLLAPSIBLE SDS & VALUE-ADDED TOOLS (預設收合，不佔第一屏空間)       -->
+            <!-- COLLAPSIBLE SDS & VALUE-ADDED TOOLS                             -->
             <!-- =============================================================== -->
             <div class="space-y-2.5">
                 <div class="flex items-center justify-between px-1">
@@ -779,7 +743,6 @@
                     <span id="sds-source-badge" class="text-[11px] font-bold text-slate-400">來源：內建 ERG 2024 / SDS</span>
                 </div>
 
-                <!-- Collapsible 1: Physical & Chemical Properties -->
                 <details class="bg-slate-900 border-2 border-slate-800 rounded-xl overflow-hidden">
                     <summary class="touch-target px-4 py-3 flex items-center justify-between cursor-pointer select-none font-extrabold text-sm sm:text-base text-white">
                         <span class="flex items-center gap-2.5">
@@ -811,7 +774,6 @@
                     </div>
                 </details>
 
-                <!-- Collapsible 2: SDS Hazards -->
                 <details class="bg-slate-900 border-2 border-slate-800 rounded-xl overflow-hidden">
                     <summary class="touch-target px-4 py-3 flex items-center justify-between cursor-pointer select-none font-extrabold text-sm sm:text-base text-white">
                         <span class="flex items-center gap-2.5">
@@ -826,7 +788,6 @@
                     </div>
                 </details>
 
-                <!-- Collapsible 3: SDS First Aid -->
                 <details class="bg-slate-900 border-2 border-slate-800 rounded-xl overflow-hidden">
                     <summary class="touch-target px-4 py-3 flex items-center justify-between cursor-pointer select-none font-extrabold text-sm sm:text-base text-white">
                         <span class="flex items-center gap-2.5">
@@ -841,7 +802,6 @@
                     </div>
                 </details>
 
-                <!-- Collapsible 4: SDS Fire Fighting -->
                 <details class="bg-slate-900 border-2 border-slate-800 rounded-xl overflow-hidden">
                     <summary class="touch-target px-4 py-3 flex items-center justify-between cursor-pointer select-none font-extrabold text-sm sm:text-base text-white">
                         <span class="flex items-center gap-2.5">
@@ -856,7 +816,6 @@
                     </div>
                 </details>
 
-                <!-- Collapsible 5: SDS Spill & Full PPE -->
                 <details class="bg-slate-900 border-2 border-slate-800 rounded-xl overflow-hidden">
                     <summary class="touch-target px-4 py-3 flex items-center justify-between cursor-pointer select-none font-extrabold text-sm sm:text-base text-white">
                         <span class="flex items-center gap-2.5">
@@ -871,7 +830,6 @@
                     </div>
                 </details>
 
-                <!-- Collapsible 6: Value-Added In-Page Search & Official Links -->
                 <details id="value-added-details" class="bg-slate-900 border-2 border-indigo-500/40 rounded-xl overflow-hidden">
                     <summary class="touch-target px-4 py-3 flex items-center justify-between cursor-pointer select-none font-extrabold text-sm sm:text-base text-indigo-300">
                         <span class="flex items-center gap-2.5">
@@ -886,7 +844,6 @@
                             <span>頁內重新檢索並同步匯入辨識物質（不轉跳）</span>
                         </button>
 
-                        <!-- Grounding Sources List -->
                         <div id="grounding-sources-card" class="hidden bg-slate-950/80 border border-indigo-500/40 rounded-xl p-3">
                             <div class="text-xs font-extrabold text-indigo-300 mb-2 flex items-center gap-1.5">
                                 <i class="fa-solid fa-link"></i> 檢索參考來源
@@ -894,7 +851,6 @@
                             <ul id="grounding-sources-list" class="space-y-1.5 text-xs"></ul>
                         </div>
 
-                        <!-- Direct Official Search Links -->
                         <div class="grid grid-cols-2 gap-2 pt-1">
                             <a id="ext-link-erg" href="#" target="_blank" rel="noopener noreferrer" class="touch-target px-3 py-2 rounded-xl bg-slate-800 text-orange-300 border border-slate-700 text-xs font-bold flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-arrow-up-right-from-square"></i> 查官方 ERG 2024
@@ -904,20 +860,20 @@
                             </a>
                         </div>
 
-                        <!-- Optional Local Gemini API Key Setting (Only needed for Photo AI Recognition) -->
+                        <!-- Optional Local Gemini API Key Setting -->
                         <div class="pt-2.5 border-t border-slate-800 space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-xs font-extrabold text-slate-300 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-key text-amber-400"></i> Gemini API Key（選填・僅照片 AI 辨識用）
+                                    <i class="fa-solid fa-key text-amber-400"></i> Gemini API Key（選填・進階多模態加強用）
                                 </span>
-                                <span id="api-key-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">使用環境預設</span>
+                                <span id="api-key-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">免金鑰獨立模式</span>
                             </div>
                             <div class="flex gap-2">
-                                <input id="gemini-api-key-input" type="password" autocomplete="off" placeholder="關鍵字搜尋已免金鑰；僅照片辨識選填" class="flex-1 min-h-[44px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono outline-none focus:border-blue-500">
+                                <input id="gemini-api-key-input" type="password" autocomplete="off" placeholder="已支援免金鑰自主運作；如有金鑰可選填加強" class="flex-1 min-h-[44px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono outline-none focus:border-blue-500">
                                 <button onclick="saveGeminiApiKey()" class="min-h-[44px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white keep-white text-xs font-black shrink-0 cursor-pointer">儲存</button>
                                 <button onclick="clearGeminiApiKey()" class="min-h-[44px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-xs font-bold shrink-0 cursor-pointer">清除</button>
                             </div>
-                            <p class="text-[11px] text-slate-400 leading-relaxed">關鍵字搜尋已支援頁內自動聯動匯入（完全免金鑰、不轉跳）；此欄位僅供下載單機 HTML 後使用「現場照片 AI 辨識」時選填。</p>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">本系統無須任何 API Key 即可在獨立網站完全自主運作（含離線資料庫、PubChem/維基聯動、Tesseract OCR 照片辨識與經濟部商工登記查證）。</p>
                         </div>
                     </div>
                 </details>
@@ -928,7 +884,6 @@
         <!-- TAB 2: ERG 2024 GUIDE EMERGENCY RESPONSE PRINCIPLES (應變原則)        -->
         <!-- =================================================================== -->
         <section id="panel-guide" class="hidden space-y-4">
-            <!-- Guide Header & Number Lookup -->
             <div class="bg-slate-900 border-2 border-orange-500/70 rounded-2xl p-4 space-y-3 shadow-xl">
                 <div class="flex items-start justify-between gap-2">
                     <div>
@@ -941,7 +896,6 @@
                     </div>
                 </div>
 
-                <!-- Prominent P-Suffix Polymerization Warning Box inside GUIDE Header -->
                 <div id="guide-poly-banner" class="hidden bg-fuchsia-950/60 border-2 border-fuchsia-400 rounded-xl p-3 space-y-1.5">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <div class="font-black text-fuchsia-200 text-sm sm:text-base flex items-center gap-2">
@@ -958,7 +912,6 @@
                     </ul>
                 </div>
 
-                <!-- Lookup Other Guide Number (Supports trailing P, e.g. 119P, 128P, 155P) -->
                 <div class="flex gap-2 pt-2 border-t border-slate-800">
                     <input id="guide-number-input" type="text" inputmode="text" autocapitalize="characters" placeholder="查其他 Guide 編號 (如 119P、128P、155P)" class="flex-1 min-h-[48px] px-3.5 rounded-xl bg-slate-950 border-2 border-slate-700 text-white text-sm font-bold uppercase outline-none focus:border-orange-500">
                     <button onclick="lookupGuideByNumber()" class="touch-target px-4 rounded-xl bg-orange-600 hover:bg-orange-500 text-white keep-white font-extrabold text-sm shrink-0 cursor-pointer">
@@ -967,13 +920,11 @@
                 </div>
             </div>
 
-            <!-- Guide Loading Banner -->
             <div id="guide-loading-banner" class="hidden bg-orange-950/50 border-2 border-orange-500/50 rounded-2xl p-4 flex items-center gap-3">
                 <div class="w-7 h-7 rounded-full border-4 border-orange-400/30 border-t-orange-400 animate-spin shrink-0"></div>
                 <span class="text-sm font-bold text-orange-200">正在檢索 ERG 2024 指南...</span>
             </div>
 
-            <!-- 1. POTENTIAL HAZARDS -->
             <div class="bg-slate-900 border-2 border-red-500/50 rounded-2xl overflow-hidden shadow-lg">
                 <div class="bg-red-600/20 border-b border-red-500/40 px-4 py-3 flex items-center justify-between">
                     <h3 class="font-black text-red-300 text-base flex items-center gap-2">
@@ -997,7 +948,6 @@
                 </div>
             </div>
 
-            <!-- 2. PUBLIC SAFETY -->
             <div class="bg-slate-900 border-2 border-amber-500/50 rounded-2xl overflow-hidden shadow-lg">
                 <div class="bg-amber-500/20 border-b border-amber-500/40 px-4 py-3 flex items-center justify-between">
                     <h3 class="font-black text-amber-300 text-base flex items-center gap-2">
@@ -1024,7 +974,6 @@
                 </div>
             </div>
 
-            <!-- 3. EMERGENCY RESPONSE -->
             <div class="bg-slate-900 border-2 border-sky-500/50 rounded-2xl overflow-hidden shadow-lg">
                 <div class="bg-sky-500/20 border-b border-sky-500/40 px-4 py-3 flex items-center justify-between">
                     <h3 class="font-black text-sky-300 text-base flex items-center gap-2">
@@ -1059,8 +1008,6 @@
         <!-- TAB 3: TIH ISOLATION ZONE & AFFECTED STREETS MAP (封鎖地圖)           -->
         <!-- =================================================================== -->
         <section id="panel-tih" class="hidden space-y-3.5">
-
-            <!-- Compact Active Substance & Distance Strip above Map -->
             <div class="bg-slate-900 border-2 border-slate-700 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2">
                     <span id="map-chem-badge" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-mono font-black text-sm">UN 1017 氯氣</span>
@@ -1074,26 +1021,21 @@
                 </div>
             </div>
 
-            <!-- Interactive Map Canvas (Top on mobile for immediate visual clarity) -->
             <div class="bg-slate-900 border-2 border-slate-700 rounded-2xl p-1.5 shadow-xl relative">
-                <!-- Map Tile Layer Switcher (Glove-friendly top bar) -->
                 <div class="grid grid-cols-3 gap-1.5 mb-1.5">
                     <button id="layer-btn-google_street" onclick="setMapTileLayer('google_street')" class="touch-target px-2 rounded-xl bg-blue-600 text-white keep-white text-xs font-extrabold cursor-pointer">Google 街道</button>
                     <button id="layer-btn-google_hybrid" onclick="setMapTileLayer('google_hybrid')" class="touch-target px-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-extrabold cursor-pointer">Google 衛星</button>
                     <button id="layer-btn-dark" onclick="setMapTileLayer('dark')" class="touch-target px-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-extrabold cursor-pointer">深色戰術</button>
                 </div>
 
-                <!-- Leaflet Container -->
                 <div id="tih-map" class="w-full h-[360px] sm:h-[460px] lg:h-[540px] rounded-xl overflow-hidden"></div>
 
-                <!-- Color-Blind Friendly Legend Bar -->
                 <div class="mt-2 px-2 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
                     <span class="text-red-400 flex items-center gap-1.5"><i class="fa-solid fa-circle-dot"></i> 紅圓：初始隔離(立即撤離)</span>
                     <span class="text-orange-400 flex items-center gap-1.5"><i class="fa-solid fa-square"></i> 橘框：下風防護(疏散/避難)</span>
                 </div>
             </div>
 
-            <!-- Share Location & Isolation Zone Card (One-tap Copy & LINE Share) -->
             <div class="bg-slate-900 border-2 border-emerald-500/60 rounded-2xl p-3.5 space-y-2.5">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <button onclick="oneClickExportBriefingWithMap(true)" class="w-full min-h-[54px] px-4 py-3 rounded-xl bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white keep-white font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer active:scale-[0.98]">
@@ -1105,7 +1047,6 @@
                         <span>分享位置與封鎖範圍（複製 / LINE）</span>
                     </button>
                 </div>
-                <!-- Inline Share Drawer (No Modal Popup) -->
                 <div id="share-zone-panel" class="hidden space-y-2.5 pt-2 border-t border-slate-800">
                     <textarea id="share-zone-text" rows="6" readonly class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 font-mono text-xs leading-relaxed outline-none"></textarea>
                     <div class="grid grid-cols-2 gap-2">
@@ -1119,7 +1060,7 @@
                 </div>
             </div>
 
-            <!-- 8-Direction Large Wind Buttons (No Slider / No Angle Input) -->
+            <!-- 8-Direction Wind Buttons & Mobile Compass -->
             <div class="bg-slate-900 border-2 border-slate-800 rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h3 class="text-sm font-black text-white flex items-center gap-2">
@@ -1128,7 +1069,6 @@
                     <span id="wind-dir-label" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 text-xs font-black">吹向東南 SE</span>
                 </div>
 
-                <!-- Mobile Compass Orientation Control Bar -->
                 <div class="bg-slate-950/80 border-2 border-sky-500/50 rounded-xl p-3 space-y-2.5">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <div class="flex items-center gap-2">
@@ -1144,9 +1084,7 @@
                         </button>
                     </div>
 
-                    <!-- Live Compass Readout & Measurement Mode (Shown when Compass Active) -->
                     <div id="compass-live-panel" class="hidden space-y-2.5 pt-2.5 border-t border-slate-800">
-                        <!-- Measurement Mode Toggle: Point Downwind vs Face Into Wind -->
                         <div class="grid grid-cols-2 gap-1.5">
                             <button id="compass-mode-downwind" onclick="setCompassMeasureMode('downwind')" class="touch-target px-2.5 py-2 rounded-xl bg-sky-600 border-2 border-sky-300 text-white keep-white text-xs font-black flex flex-col items-center justify-center leading-tight cursor-pointer">
                                 <span>對準下風處</span>
@@ -1158,7 +1096,6 @@
                             </button>
                         </div>
 
-                        <!-- Sensor Diagnostic / Fallback Alert Banner (Shown if sensor blocked or slow) -->
                         <div id="compass-diagnostic-box" class="hidden bg-amber-950/60 border-2 border-amber-500/80 rounded-xl p-2.5 space-y-1.5 text-xs">
                             <div class="font-black text-amber-300 flex items-center gap-1.5">
                                 <i class="fa-solid fa-triangle-exclamation"></i>
@@ -1175,7 +1112,6 @@
                             </div>
                         </div>
 
-                        <!-- Live Interactive 360° Touch-Draggable Dial Readout + Lock Button -->
                         <div class="flex items-center justify-between gap-3 bg-slate-900 border border-slate-700 rounded-xl p-2.5">
                             <div class="flex items-center gap-3 min-w-0">
                                 <div id="compass-touch-dial" class="w-16 h-16 rounded-full bg-slate-950 border-2 border-sky-400 flex items-center justify-center shrink-0 relative select-none touch-none cursor-grab active:cursor-grabbing shadow-inner" title="可直接使用手指拖曳圓盤調整任意角度">
@@ -1204,7 +1140,6 @@
                     </div>
                 </div>
 
-                <!-- 3x3 Compass Grid with Visual Center Arrow -->
                 <div class="grid grid-cols-3 gap-2 max-w-sm mx-auto">
                     <button id="wind-btn-315" onclick="selectManualWindDirection(315)" class="wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
                         <span>↖ NW</span><span class="text-[11px] font-bold">吹向西北</span>
@@ -1219,7 +1154,6 @@
                     <button id="wind-btn-270" onclick="selectManualWindDirection(270)" class="wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
                         <span>← W</span><span class="text-[11px] font-bold">吹向正西</span>
                     </button>
-                    <!-- Visual Wind Direction Compass Center -->
                     <div class="rounded-xl bg-slate-950 border-2 border-sky-500/60 flex flex-col items-center justify-center p-2">
                         <div id="compass-arrow-wrap" class="w-9 h-9 rounded-full bg-sky-500/20 flex items-center justify-center transition-transform duration-200" style="transform: rotate(135deg);">
                             <i class="fa-solid fa-arrow-up text-sky-400 text-xl"></i>
@@ -1241,7 +1175,6 @@
                     </button>
                 </div>
 
-                <!-- Spill Size & Day/Night Condition Controls -->
                 <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
                     <button id="btn-spill-small" onclick="setSpillSize('small')" class="touch-target px-3 rounded-xl text-xs font-black border-2 bg-orange-600 text-white keep-white border-orange-400 cursor-pointer">小量洩漏 ≤208L</button>
                     <button id="btn-spill-large" onclick="setSpillSize('large')" class="touch-target px-3 rounded-xl text-xs font-black border-2 bg-slate-800 text-slate-300 border-slate-700 cursor-pointer">大量洩漏 >208L</button>
@@ -1306,7 +1239,7 @@
         </section>
 
         <!-- =================================================================== -->
-        <!-- TAB 4: RESPONDER CHECKLIST (現場應變檢核表 - localStorage 持久化)     -->
+        <!-- TAB 4: RESPONDER CHECKLIST (現場應變檢核表)                           -->
         <!-- =================================================================== -->
         <section id="panel-checklist" class="hidden space-y-4">
             <div class="bg-slate-900 border-2 border-slate-800 rounded-2xl p-4 space-y-3 shadow-xl">
@@ -1322,15 +1255,12 @@
                     </div>
                 </div>
 
-                <!-- Progress Bar -->
                 <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
                     <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width: 0%"></div>
                 </div>
 
-                <!-- Checklist Items (>=56px touch rows) -->
                 <div id="responder-checklist" class="space-y-2.5 pt-1"></div>
 
-                <!-- Two-step Inline Reset Confirmation (No Popup/Confirm Dialog) -->
                 <div class="pt-3 border-t border-slate-800 flex items-center justify-end gap-2">
                     <button id="checklist-reset-cancel" onclick="cancelResetChecklist()" class="hidden touch-target px-4 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 text-xs font-extrabold cursor-pointer">
                         取消
@@ -1343,15 +1273,13 @@
             </div>
         </section>
 
-        <!-- Footer Disclaimer (Always Preserved) -->
+        <!-- Footer Disclaimer -->
         <footer class="pt-4 pb-2 px-2 text-center text-[11px] text-slate-400 leading-relaxed border-t border-slate-800">
             <p>免責聲明：本工具整合 ERG 2024 參考架構與線上資料輔助，僅供危害物質應變演練、教育訓練與快速輔助查詢；實際災害現場請以消防主管機關與官方最新版本 ERG 2024 / SDS 文件為準。</p>
         </footer>
     </main>
 
-    <!-- =================================================================== -->
-    <!-- FIXED BOTTOM NAVIGATION BAR (4 Thumb-Friendly Tabs >=56px tall)     -->
-    <!-- =================================================================== -->
+    <!-- FIXED BOTTOM NAVIGATION BAR -->
     <nav class="fixed bottom-0 left-0 right-0 z-50 bg-slate-950/95 backdrop-blur-md border-t-2 border-slate-800 shadow-[0_-4px_20px_rgba(0,0,0,0.4)]">
         <div class="max-w-5xl mx-auto grid grid-cols-4 gap-1 p-1.5">
             <button id="tab-btn-search" onclick="switchTab('search')" class="bnav-active min-h-[56px] rounded-xl flex flex-col items-center justify-center gap-1 text-slate-300 font-extrabold text-xs cursor-pointer transition">
@@ -1671,7 +1599,7 @@
             }
         ];
 
-        // Extended Official ERG 2024 Reference Index (For instant in-page lookup without redirect)
+        // Extended Official ERG 2024 Reference Index (15 additional common HazMat substances)
         const ERG2024_EXTENDED_INDEX = [
             {
                 un: "1090", cas: "67-64-1", nameZh: "丙酮", nameEn: "Acetone", aliases: ["阿西通", "二甲基酮"],
@@ -1772,457 +1700,170 @@
             "111": {
                 titleZh: "混合貨物 / 未明示危害物質 (通用緊急應變)",
                 titleEn: "Mixed Load / Unidentified Cargo",
-                health: [
-                    "吸入、食入或皮膚接觸物質可能造成嚴重傷害或死亡。",
-                    "火災會產生刺激性、腐蝕性及/或毒性氣體。"
-                ],
-                fireHazard: [
-                    "部分物質可能燃燒或遇熱分解爆炸。",
-                    "受熱容器可能爆裂並拋射碎片。"
-                ],
-                ppe: [
-                    "穿戴正壓式自給式空氣呼吸器 (SCBA)。",
-                    "結構消防衣僅提供有限保護，確認物質前應保持最大安全距離。"
-                ],
-                evac: [
-                    "立即全向隔離至少 100 公尺（液體）或 50 公尺（固體）。",
-                    "若槽車或拖車涉及火災，全向隔離並考慮初期撤離 800 公尺 (1/2 英里)。"
-                ],
-                respFire: [
-                    "遠距離使用水霧、泡沫或乾粉滅火，切勿直接對不明洩漏物噴水。",
-                    "從最大安全距離以無人固定砲塔冷卻暴露於火場之容器。"
-                ],
-                respSpill: [
-                    "立即消除所有點火源，人員立於上風處與高地。",
-                    "切勿觸碰或穿越洩漏物，防止流入下水道與河川。"
-                ],
-                respFirstAid: [
-                    "迅速將傷患移至新鮮空氣處並撥打 119。",
-                    "脫除受污染衣物，皮膚與眼睛以大量清水沖洗至少 20 分鐘。"
-                ]
+                health: ["吸入、食入或皮膚接觸物質可能造成嚴重傷害或死亡。", "火災會產生刺激性、腐蝕性及/或毒性氣體。"],
+                fireHazard: ["部分物質可能燃燒或遇熱分解爆炸。", "受熱容器可能爆裂並拋射碎片。"],
+                ppe: ["穿戴正壓式自給式空氣呼吸器 (SCBA)。", "結構消防衣僅提供有限保護，確認物質前應保持最大安全距離。"],
+                evac: ["立即全向隔離至少 100 公尺（液體）或 50 公尺（固體）。", "若槽車或拖車涉及火災，全向隔離並考慮初期撤離 800 公尺 (1/2 英里)。"],
+                respFire: ["遠距離使用水霧、泡沫或乾粉滅火，切勿直接對不明洩漏物噴水。", "從最大安全距離以無人固定砲塔冷卻暴露於火場之容器。"],
+                respSpill: ["立即消除所有點火源，人員立於上風處與高地。", "切勿觸碰或穿越洩漏物，防止流入下水道與河川。"],
+                respFirstAid: ["迅速將傷患移至新鮮空氣處並撥打 119。", "脫除受污染衣物，皮膚與眼睛以大量清水沖洗至少 20 分鐘。"]
             },
             "115": {
                 titleZh: "氣體 - 易燃 (含冷凍液化氣)",
                 titleEn: "Gases - Flammable (Including Refrigerated Liquids)",
-                health: [
-                    "蒸氣可能引起頭暈或窒息，且無明顯警告徵兆。",
-                    "接觸氣體或液化氣體可能造成嚴重凍傷與灼傷。"
-                ],
-                fireHazard: [
-                    "極度易燃：極易受熱、火花或火焰引燃。",
-                    "蒸氣比空氣重，會沿地面擴散至低窪處或下水道引發氣爆與回火。",
-                    "受熱鋼瓶或槽車可能發生劇烈 BLEVE 爆炸。"
-                ],
-                ppe: [
-                    "穿戴正壓式 SCBA 與全套結構消防防護裝備。"
-                ],
-                evac: [
-                    "初始全向隔離至少 100 公尺；大量洩漏下風撤離至少 800 公尺。",
-                    "槽車或儲槽起火時，全向隔離並撤離 1600 公尺 (1 英里)。"
-                ],
-                respFire: [
-                    "除非能確保完全切斷氣源，否則不可撲滅洩漏氣體火焰！",
-                    "使用無人固定砲塔遠距離噴灑大量水霧冷卻槽體，安全閥尖鳴或槽體變色立即撤離。"
-                ],
-                respSpill: [
-                    "立即消除所有點火源（禁止明火、吸菸、啟動車輛或非防爆電器）。",
-                    "以水霧驅散蒸氣雲，人員保持在上風處。"
-                ],
-                respFirstAid: [
-                    "移至新鮮空氣處；液化氣造成凍傷時以溫水緩慢回溫，切勿搓揉。"
-                ]
+                health: ["蒸氣可能引起頭暈或窒息，且無明顯警告徵兆。", "接觸氣體或液化氣體可能造成嚴重凍傷與灼傷。"],
+                fireHazard: ["極度易燃：極易受熱、火花或火焰引燃。", "蒸氣比空氣重，會沿地面擴散至低窪處或下水道引發氣爆與回火。", "受熱鋼瓶或槽車可能發生劇烈 BLEVE 爆炸。"],
+                ppe: ["穿戴正壓式 SCBA 與全套結構消防防護裝備。"],
+                evac: ["初始全向隔離至少 100 公尺；大量洩漏下風撤離至少 800 公尺。", "槽車或儲槽起火時，全向隔離並撤離 1600 公尺 (1 英里)。"],
+                respFire: ["除非能確保完全切斷氣源，否則不可撲滅洩漏氣體火焰！", "使用無人固定砲塔遠距離噴灑大量水霧冷卻槽體，安全閥尖鳴或槽體變色立即撤離。"],
+                respSpill: ["立即消除所有點火源（禁止明火、吸菸、啟動車輛或非防爆電器）。", "以水霧驅散蒸氣雲，人員保持在上風處。"],
+                respFirstAid: ["移至新鮮空氣處；液化氣造成凍傷時以溫水緩慢回溫，切勿搓揉。"]
             },
             "117": {
                 titleZh: "氣體 - 毒性 - 易燃 (極度危險)",
                 titleEn: "Gases - Toxic - Flammable (Extreme Hazard)",
-                health: [
-                    "極劇毒！極微量吸入或經由皮膚吸收即可在數分鐘內致命。",
-                    "接觸液化氣體會導致嚴重凍傷與組織壞死。"
-                ],
-                fireHazard: [
-                    "極度易燃！遇熱、火花或靜電極易引燃爆炸。",
-                    "蒸氣可能沿地面擴散至遠處火源並引發回火。",
-                    "受熱容器可能發生劇烈爆裂或聚合爆炸。"
-                ],
-                ppe: [
-                    "強制穿戴正壓式 SCBA 與防滲透 A 級氣密防護衣。",
-                    "消除所有點火源，使用防爆型通訊與偵測裝備。"
-                ],
-                evac: [
-                    "嚴格遵循 ERG 2024 Table 1 距離執行隔離與下風撤離。",
-                    "槽車涉及火災時，立即全向隔離並撤離 1600 公尺 (1 英里)。"
-                ],
-                respFire: [
-                    "除非能確保完全切斷洩漏源，否則切勿撲滅火焰。",
-                    "遠距離無人砲塔灑水冷卻，防範容器破裂。"
-                ],
-                respSpill: [
-                    "立即消除所有點火源（禁止吸菸、明火、發動車輛）。",
-                    "所有設備必須接地，防止靜電火花。",
-                    "防止氣體流入下水道、排水溝或地下室造成蓄積爆炸。"
-                ],
-                respFirstAid: [
-                    "救護人員切勿在無防護下進入熱區。",
-                    "立即移至新鮮空氣處，針對特定毒物（如氰化氫）迅速通知醫院準備專效解毒劑。"
-                ]
+                health: ["極劇毒！極微量吸入或經由皮膚吸收即可在數分鐘內致命。", "接觸液化氣體會導致嚴重凍傷與組織壞死。"],
+                fireHazard: ["極度易燃！遇熱、火花或靜電極易引燃爆炸。", "蒸氣可能沿地面擴散至遠處火源並引發回火。", "受熱容器可能發生劇烈爆裂或聚合爆炸。"],
+                ppe: ["強制穿戴正壓式 SCBA 與防滲透 A 級氣密防護衣。", "消除所有點火源，使用防爆型通訊與偵測裝備。"],
+                evac: ["嚴格遵循 ERG 2024 Table 1 距離執行隔離與下風撤離。", "槽車涉及火災時，立即全向隔離並撤離 1600 公尺 (1 英里)。"],
+                respFire: ["除非能確保完全切斷洩漏源，否則切勿撲滅火焰。", "遠距離無人砲塔灑水冷卻，防範容器破裂。"],
+                respSpill: ["立即消除所有點火源（禁止吸菸、明火、發動車輛）。", "所有設備必須接地，防止靜電火花。", "防止氣體流入下水道、排水溝或地下室造成蓄積爆炸。"],
+                respFirstAid: ["救護人員切勿在無防護下進入熱區。", "立即移至新鮮空氣處，針對特定毒物（如氰化氫）迅速通知醫院準備專效解毒劑。"]
             },
             "119P": {
                 titleZh: "氣體 - 毒性 - 易燃 (具聚合爆炸危險)",
                 titleEn: "Gases - Toxic - Flammable (Polymerization Hazard)",
-                health: [
-                    "吸入可能致命，對呼吸道與皮膚造成嚴重刺激與遲發性灼傷。",
-                    "部分物質具明確致癌性與致突變性。"
-                ],
-                fireHazard: [
-                    "極度易燃且具有劇烈「自聚合 (Polymerization)」爆炸風險！",
-                    "即使在無氧環境下亦可能受熱分解爆炸，火焰可能幾乎無色。",
-                    "蒸氣比空氣重，易沿地面積聚並回火。"
-                ],
-                ppe: [
-                    "正壓式 SCBA 與防靜電化學防護衣。",
-                    "現場持續監測爆炸下限 (LEL) 與毒性氣體濃度。"
-                ],
-                evac: [
-                    "依據 Table 1 距離執行隔離；若無表列，大量洩漏下風撤離至少 800 公尺。",
-                    "若槽車起火或發生異常升溫（聚合徵兆），立即全向撤離 1600 公尺 (1 英里)。"
-                ],
-                respFire: [
-                    "遠距離大量灑水冷卻容器；若槽體溫度持續上升，立即撤離所有人員。",
-                    "切斷氣源前不可滅火。"
-                ],
-                respSpill: [
-                    "消除所有點火源，禁止任何車輛進入熱區。",
-                    "以大量水霧稀釋洩漏蒸氣並保持通風，避免形成爆炸性混合氣體。"
-                ],
-                respFirstAid: [
-                    "立即脫除所有受污染衣物與皮革製品（防滲入造成遲發性化學灼傷）。",
-                    "以大量清水沖洗至少 20 分鐘並儘速送醫。"
-                ]
+                health: ["吸入可能致命，對呼吸道與皮膚造成嚴重刺激與遲發性灼傷。", "部分物質具明確致癌性與致突變性。"],
+                fireHazard: ["極度易燃且具有劇烈「自聚合 (Polymerization)」爆炸風險！", "即使在無氧環境下亦可能受熱分解爆炸，火焰可能幾乎無色。", "蒸氣比空氣重，易沿地面積聚並回火。"],
+                ppe: ["正壓式 SCBA 與防靜電化學防護衣。", "現場持續監測爆炸下限 (LEL) 與毒性氣體濃度。"],
+                evac: ["依據 Table 1 距離執行隔離；若無表列，大量洩漏下風撤離至少 800 公尺。", "若槽車起火或發生異常升溫（聚合徵兆），立即全向撤離 1600 公尺 (1 英里)。"],
+                respFire: ["遠距離大量灑水冷卻容器；若槽體溫度持續上升，立即撤離所有人員。", "切斷氣源前不可滅火。"],
+                respSpill: ["消除所有點火源，禁止任何車輛進入熱區。", "以大量水霧稀釋洩漏蒸氣並保持通風，避免形成爆炸性混合氣體。"],
+                respFirstAid: ["立即脫除所有受污染衣物與皮革製品（防滲入造成遲發性化學灼傷）。", "以大量清水沖洗至少 20 分鐘並儘速送醫。"]
             },
             "120": {
                 titleZh: "氣體 - 惰性 (含冷凍液化氣)",
                 titleEn: "Gases - Inert (Including Refrigerated Liquids)",
-                health: [
-                    "蒸氣無毒但會排擠氧氣造成單純窒息，且無預警徵兆。",
-                    "接觸極低溫冷凍液化氣會造成嚴重凍傷與組織壞死。"
-                ],
-                fireHazard: [
-                    "不可燃氣體，但受熱容器會因內壓驟升而劇烈爆裂。"
-                ],
-                ppe: [
-                    "進入密閉或通風不良處必須穿戴正壓式 SCBA，並搭配防低溫絕緣手套與面罩。"
-                ],
-                evac: [
-                    "初始全向隔離至少 30 至 100 公尺；火場中槽車全向隔離 800 公尺。"
-                ],
-                respFire: [
-                    "遠距離使用水霧冷卻暴露於火場之容器，切勿對洩壓閥直接噴水（防結冰堵塞）。"
-                ],
-                respSpill: [
-                    "保持現場通風，防止低溫氣霧積聚於地下室或低窪處。"
-                ],
-                respFirstAid: [
-                    "移至新鮮空氣處並給予氧氣；凍傷部位以溫水緩慢回溫，切勿搓揉。"
-                ]
+                health: ["蒸氣無毒但會排擠氧氣造成單純窒息，且無預警徵兆。", "接觸極低溫冷凍液化氣會造成嚴重凍傷與組織壞死。"],
+                fireHazard: ["不可燃氣體，但受熱容器會因內壓驟升而劇烈爆裂。"],
+                ppe: ["進入密閉或通風不良處必須穿戴正壓式 SCBA，並搭配防低溫絕緣手套與面罩。"],
+                evac: ["初始全向隔離至少 30 至 100 公尺；火場中槽車全向隔離 800 公尺。"],
+                respFire: ["遠距離使用水霧冷卻暴露於火場之容器，切勿對洩壓閥直接噴水（防結冰堵塞）。"],
+                respSpill: ["保持現場通風，防止低溫氣霧積聚於地下室或低窪處。"],
+                respFirstAid: ["移至新鮮空氣處並給予氧氣；凍傷部位以溫水緩慢回溫，切勿搓揉。"]
             },
             "124": {
                 titleZh: "氣體 - 毒性及/或腐蝕性 - 氧化性",
                 titleEn: "Gases - Toxic and/or Corrosive - Oxidizing",
-                health: [
-                    "極具毒性：吸入或經皮膚吸收可能致命。",
-                    "接觸氣體或液化氣體可能造成嚴重灼傷、傷害或凍傷。",
-                    "火災會產生刺激性、腐蝕性及/或毒性氣體。",
-                    "消防廢水可能造成環境污染與腐蝕危害。"
-                ],
-                fireHazard: [
-                    "本身不會燃燒，但屬強氧化劑，會劇烈助長其他物質燃燒。",
-                    "蒸氣與燃料或可燃物接觸可能引發劇烈爆炸。",
-                    "受熱容器可能劇烈爆裂，並將鋼瓶碎片拋射至遠處。"
-                ],
-                ppe: [
-                    "必須穿戴正壓式自給式空氣呼吸器 (SCBA)。",
-                    "穿戴製造商特別建議之化學防護衣（A 級氣密防護衣），一般結構消防衣對此類氣體無法提供足夠保護。"
-                ],
-                evac: [
-                    "立即隔離：依據 ERG 2024 綠色頁面 Table 1 距離執行隔離與下風防護（無表列時至少全向隔離 100 公尺）。",
-                    "若槽車、火車槽車涉及火災，全向隔離 800 公尺 (1/2 英里)，並考慮初期全向撤離 800 公尺。"
-                ],
-                respFire: [
-                    "使用適合周圍火源之滅火劑（霧狀水或泡沫）。",
-                    "若無安全風險，將未受損容器移離火場；已受熱變色或安全閥作響之鋼瓶切勿接近。",
-                    "從最大安全距離使用無人固定砲塔噴灑大量水霧冷卻容器，切勿直接對洩漏口噴水。"
-                ],
-                respSpill: [
-                    "使可燃物（木材、紙張、油類等）遠離洩漏物質。",
-                    "切勿觸碰或穿越洩漏物；在不危及人員安全下設法止漏。",
-                    "使用水霧降低蒸氣雲濃度或導引蒸氣流向，避免水流直接接觸洩漏源。",
-                    "防止洩漏物與沖洗水進入下水道、地下室或密閉空間。"
-                ],
-                respFirstAid: [
-                    "確保醫療人員已了解物質危害並做好自我防護。",
-                    "立即將傷患移至新鮮空氣處，撥打 119 緊急醫療。",
-                    "若呼吸困難給予氧氣；若呼吸停止施行人工呼吸（使用單向閥面罩，切勿口對口）。",
-                    "眼睛或皮膚接觸以大量清水連續沖洗至少 20 分鐘。"
-                ]
+                health: ["極具毒性：吸入或經皮膚吸收可能致命。", "接觸氣體或液化氣體可能造成嚴重灼傷、傷害或凍傷。", "火災會產生刺激性、腐蝕性及/或毒性氣體。", "消防廢水可能造成環境污染與腐蝕危害。"],
+                fireHazard: ["本身不會燃燒，但屬強氧化劑，會劇烈助長其他物質燃燒。", "蒸氣與燃料或可燃物接觸可能引發劇烈爆炸。", "受熱容器可能劇烈爆裂，並將鋼瓶碎片拋射至遠處。"],
+                ppe: ["必須穿戴正壓式自給式空氣呼吸器 (SCBA)。", "穿戴製造商特別建議之化學防護衣（A 級氣密防護衣），一般結構消防衣對此類氣體無法提供足夠保護。"],
+                evac: ["立即隔離：依據 ERG 2024 綠色頁面 Table 1 距離執行隔離與下風防護（無表列時至少全向隔離 100 公尺）。", "若槽車、火車槽車涉及火災，全向隔離 800 公尺 (1/2 英里)，並考慮初期全向撤離 800 公尺。"],
+                respFire: ["使用適合周圍火源之滅火劑（霧狀水或泡沫）。", "若無安全風險，將未受損容器移離火場；已受熱變色或安全閥作響之鋼瓶切勿接近。", "從最大安全距離使用無人固定砲塔噴灑大量水霧冷卻容器，切勿直接對洩漏口噴水。"],
+                respSpill: ["使可燃物（木材、紙張、油類等）遠離洩漏物質。", "切勿觸碰或穿越洩漏物；在不危及人員安全下設法止漏。", "使用水霧降低蒸氣雲濃度或導引蒸氣流向，避免水流直接接觸洩漏源。", "防止洩漏物與沖洗水進入下水道、地下室或密閉空間。"],
+                respFirstAid: ["確保醫療人員已了解物質危害並做好自我防護。", "立即將傷患移至新鮮空氣處，撥打 119 緊急醫療。", "若呼吸困難給予氧氣；若呼吸停止施行人工呼吸（使用單向閥面罩，切勿口對口）。", "眼睛或皮膚接觸以大量清水連續沖洗至少 20 分鐘。"]
             },
             "125": {
                 titleZh: "氣體 - 腐蝕性 (具毒性吸入危害)",
                 titleEn: "Gases - Corrosive",
-                health: [
-                    "毒性極高：吸入或皮膚吸收可能致命，蒸氣極具刺激性與腐蝕性。",
-                    "接觸氣體或液化氣體會造成嚴重化學灼傷與凍傷。",
-                    "部分物質可能與水反應產生強酸或有毒氣體。"
-                ],
-                fireHazard: [
-                    "部分物質雖不易燃，但高濃度於密閉空間仍可能燃燒（如氨氣）。",
-                    "受熱鋼瓶會因內壓驟升而爆裂，產生飛射物。",
-                    "部分腐蝕性氣體與金屬接觸會產生易燃氫氣。"
-                ],
-                ppe: [
-                    "必須配戴正壓式自給式空氣呼吸器 (SCBA)。",
-                    "穿戴防腐蝕全密閉氣密化學防護衣，一般消防衣僅提供有限保護且對氣態洩漏無效。"
-                ],
-                evac: [
-                    "優先參閱 ERG 2024 Table 1 (綠色頁面) 執行初始隔離與下風防護距離。",
-                    "若槽車發生火災，全向隔離並考慮初期撤離 800 公尺。"
-                ],
-                respFire: [
-                    "切斷氣源前不可撲滅洩漏氣體火焰，以免引發氣爆。",
-                    "從遠距離使用水霧冷卻暴露於火場之容器，直到火熄滅後仍需持續冷卻。",
-                    "若容器安全閥發出尖銳聲響或槽體變色，立即全面撤離。"
-                ],
-                respSpill: [
-                    "全面隔離洩漏區，人員立於上風處，遠離低窪地區。",
-                    "在不危及安全前提下關閉閥門止漏，或轉動洩漏鋼瓶使氣相朝上（減少液相噴洩）。",
-                    "切勿將水直接射向洩漏處，僅可於下風處以水霧稀釋氣雲。"
-                ],
-                respFirstAid: [
-                    "迅速移至新鮮空氣處並呼叫救護車。",
-                    "立即脫除並隔離受污染衣物與鞋襪，皮膚與眼睛以大量清水沖洗至少 20 分鐘。",
-                    "所有吸入暴露者皆需就醫觀察遲發性肺水腫。"
-                ]
+                health: ["毒性極高：吸入或皮膚吸收可能致命，蒸氣極具刺激性與腐蝕性。", "接觸氣體或液化氣體會造成嚴重化學灼傷與凍傷。", "部分物質可能與水反應產生強酸或有毒氣體。"],
+                fireHazard: ["部分物質雖不易燃，但高濃度於密閉空間仍可能燃燒（如氨氣）。", "受熱鋼瓶會因內壓驟升而爆裂，產生飛射物。", "部分腐蝕性氣體與金屬接觸會產生易燃氫氣。"],
+                ppe: ["必須配戴正壓式自給式空氣呼吸器 (SCBA)。", "穿戴防腐蝕全密閉氣密化學防護衣，一般消防衣僅提供有限保護且對氣態洩漏無效。"],
+                evac: ["優先參閱 ERG 2024 Table 1 (綠色頁面) 執行初始隔離與下風防護距離。", "若槽車發生火災，全向隔離並考慮初期撤離 800 公尺。"],
+                respFire: ["切斷氣源前不可撲滅洩漏氣體火焰，以免引發氣爆。", "從遠距離使用水霧冷卻暴露於火場之容器，直到火熄滅後仍需持續冷卻。", "若容器安全閥發出尖銳聲響或槽體變色，立即全面撤離。"],
+                respSpill: ["全面隔離洩漏區，人員立於上風處，遠離低窪地區。", "在不危及安全前提下關閉閥門止漏，或轉動洩漏鋼瓶使氣相朝上（減少液相噴洩）。", "切勿將水直接射向洩漏處，僅可於下風處以水霧稀釋氣雲。"],
+                respFirstAid: ["迅速移至新鮮空氣處並呼叫救護車。", "立即脫除並隔離受污染衣物與鞋襪，皮膚與眼睛以大量清水沖洗至少 20 分鐘。", "所有吸入暴露者皆需就醫觀察遲發性肺水腫。"]
             },
             "127": {
                 titleZh: "易燃液體 (極性 / 水溶性)",
                 titleEn: "Flammable Liquids (Water-Miscible)",
-                health: [
-                    "吸入高濃度蒸氣會引起頭暈、嗜睡或窒息。",
-                    "接觸可能刺激皮膚與眼睛。"
-                ],
-                fireHazard: [
-                    "高度易燃：易受熱、火花或火焰引燃，蒸氣可沿地面回火。",
-                    "水溶性液體會破壞一般泡沫，必須使用抗酒精泡沫 (AR-AFFF)。"
-                ],
-                ppe: [
-                    "穿戴正壓式 SCBA 與全套結構消防防護裝備。"
-                ],
-                evac: [
-                    "初始全向隔離至少 50 公尺；大量洩漏下風撤離至少 300 公尺；槽車起火撤離 800 公尺。"
-                ],
-                respFire: [
-                    "使用抗酒精泡沫 (AR-AFFF)、乾粉或二氧化碳滅火；大量水霧冷卻容器。"
-                ],
-                respSpill: [
-                    "消除所有點火源，防止流入下水道與密閉空間。"
-                ],
-                respFirstAid: [
-                    "移至新鮮空氣處，以大量清水沖洗眼睛與皮膚。"
-                ]
+                health: ["吸入高濃度蒸氣會引起頭暈、嗜睡或窒息。", "接觸可能刺激皮膚與眼睛。"],
+                fireHazard: ["高度易燃：易受熱、火花或火焰引燃，蒸氣可沿地面回火。", "水溶性液體會破壞一般泡沫，必須使用抗酒精泡沫 (AR-AFFF)。"],
+                ppe: ["穿戴正壓式 SCBA 與全套結構消防防護裝備。"],
+                evac: ["初始全向隔離至少 50 公尺；大量洩漏下風撤離至少 300 公尺；槽車起火撤離 800 公尺。"],
+                respFire: ["使用抗酒精泡沫 (AR-AFFF)、乾粉或二氧化碳滅火；大量水霧冷卻容器。"],
+                respSpill: ["消除所有點火源，防止流入下水道與密閉空間。"],
+                respFirstAid: ["移至新鮮空氣處，以大量清水沖洗眼睛與皮膚。"]
             },
             "128": {
                 titleZh: "易燃液體 (不溶於水)",
                 titleEn: "Flammable Liquids (Water-Immiscible)",
-                health: [
-                    "吸入高濃度蒸氣會引起頭暈、嗜睡或窒息。",
-                    "火災會產生刺激性與有毒濃煙。"
-                ],
-                fireHazard: [
-                    "高度易燃：易受熱、火花或火焰引燃。",
-                    "蒸氣比空氣重，會沿地面擴散至低窪處或下水道引發爆炸與回火。",
-                    "多數液體比水輕，會浮於水面隨水流蔓延火勢。"
-                ],
-                ppe: [
-                    "穿戴正壓式 SCBA 與全套結構消防防護裝備。"
-                ],
-                evac: [
-                    "初始全向隔離至少 50 公尺；大量洩漏下風撤離至少 300 公尺。",
-                    "槽車或儲槽起火時，全向隔離並撤離 800 公尺 (1/2 英里)。"
-                ],
-                respFire: [
-                    "小火：使用乾粉、二氧化碳、水霧或一般泡沫。",
-                    "大火：使用水霧或水成膜泡沫 (AFFF)；切勿使用柱狀水柱以免飛濺。",
-                    "以水霧冷卻周圍受熱容器，防範沸溢 (Boil-over) 或 BLEVE。"
-                ],
-                respSpill: [
-                    "立即消除所有點火源，操作設備須確實接地。",
-                    "使用泡沫覆蓋液面以抑制易燃蒸氣揮發。",
-                    "以砂土或圍油索圍堵，嚴防流入下水道與河川。"
-                ],
-                respFirstAid: [
-                    "移至新鮮空氣處；若誤食切勿催吐，立即送醫。",
-                    "脫除污染衣物並以肥皂清水洗淨皮膚。"
-                ]
+                health: ["吸入高濃度蒸氣會引起頭暈、嗜睡或窒息。", "火災會產生刺激性與有毒濃煙。"],
+                fireHazard: ["高度易燃：易受熱、火花或火焰引燃。", "蒸氣比空氣重，會沿地面擴散至低窪處或下水道引發爆炸與回火。", "多數液體比水輕，會浮於水面隨水流蔓延火勢。"],
+                ppe: ["穿戴正壓式 SCBA 與全套結構消防防護裝備。"],
+                evac: ["初始全向隔離至少 50 公尺；大量洩漏下風撤離至少 300 公尺。", "槽車或儲槽起火時，全向隔離並撤離 800 公尺 (1/2 英里)。"],
+                respFire: ["小火：使用乾粉、二氧化碳、水霧或一般泡沫。", "大火：使用水霧或水成膜泡沫 (AFFF)；切勿使用柱狀水柱以免飛濺。", "以水霧冷卻周圍受熱容器，防範沸溢 (Boil-over) 或 BLEVE。"],
+                respSpill: ["立即消除所有點火源，操作設備須確實接地。", "使用泡沫覆蓋液面以抑制易燃蒸氣揮發。", "以砂土或圍油索圍堵，嚴防流入下水道與河川。"],
+                respFirstAid: ["移至新鮮空氣處；若誤食切勿催吐，立即送醫。", "脫除污染衣物並以肥皂清水洗淨皮膚。"]
             },
             "130": {
                 titleZh: "易燃液體 (不溶於水 - 具毒性)",
                 titleEn: "Flammable Liquids (Water-Immiscible - Toxic)",
-                health: [
-                    "吸入或經皮膚吸收可能造成中毒與器官損傷。",
-                    "火災會產生刺激性與有毒氣體。"
-                ],
-                fireHazard: [
-                    "高度易燃，蒸氣重於空氣且易累積靜電引發回火爆炸。"
-                ],
-                ppe: [
-                    "穿戴正壓式 SCBA 與全套結構消防防護裝備（洩漏處置需防滲透化學防護衣）。"
-                ],
-                evac: [
-                    "初始全向隔離 50 公尺；大量洩漏下風撤離 300 公尺；槽車起火撤離 800 公尺。"
-                ],
-                respFire: [
-                    "使用泡沫、乾粉或二氧化碳滅火；遠距離水霧冷卻受熱儲槽。"
-                ],
-                respSpill: [
-                    "消除所有點火源並確實接地，圍堵防滲入地下水與下水道。"
-                ],
-                respFirstAid: [
-                    "移至新鮮空氣處，脫除污染衣物並以肥皂清水徹底洗淨。"
-                ]
+                health: ["吸入或經皮膚吸收可能造成中毒與器官損傷。", "火災會產生刺激性與有毒氣體。"],
+                fireHazard: ["高度易燃，蒸氣重於空氣且易累積靜電引發回火爆炸。"],
+                ppe: ["穿戴正壓式 SCBA 與全套結構消防防護裝備（洩漏處置需防滲透化學防護衣）。"],
+                evac: ["初始全向隔離 50 公尺；大量洩漏下風撤離 300 公尺；槽車起火撤離 800 公尺。"],
+                respFire: ["使用泡沫、乾粉或二氧化碳滅火；遠距離水霧冷卻受熱儲槽。"],
+                respSpill: ["消除所有點火源並確實接地，圍堵防滲入地下水與下水道。"],
+                respFirstAid: ["移至新鮮空氣處，脫除污染衣物並以肥皂清水徹底洗淨。"]
             },
             "131": {
                 titleZh: "易燃液體 - 毒性",
                 titleEn: "Flammable Liquids - Toxic",
-                health: [
-                    "極具毒性：吸入、食入或皮膚吸收可能致命或造成永久視神經/器官損傷。"
-                ],
-                fireHazard: [
-                    "高度易燃，部分物質（如甲醇）燃燒時火焰幾乎無色透明，極難察覺。"
-                ],
-                ppe: [
-                    "穿戴正壓式 SCBA 與化學防護裝備。"
-                ],
-                evac: [
-                    "初始全向隔離 50 公尺；大量洩漏下風撤離 300 公尺；槽車起火撤離 800 公尺。"
-                ],
-                respFire: [
-                    "使用抗酒精泡沫 (AR-AFFF)、乾粉或大量水霧；注意隱形火焰熱輻射。"
-                ],
-                respSpill: [
-                    "消除所有點火源，圍堵並防止流入下水道。"
-                ],
-                respFirstAid: [
-                    "立即移至新鮮空氣處並送醫，皮膚與眼睛以大量清水沖洗。"
-                ]
+                health: ["極具毒性：吸入、食入或皮膚吸收可能致命或造成永久視神經/器官損傷。"],
+                fireHazard: ["高度易燃，部分物質（如甲醇）燃燒時火焰幾乎無色透明，極難察覺。"],
+                ppe: ["穿戴正壓式 SCBA 與化學防護裝備。"],
+                evac: ["初始全向隔離 50 公尺；大量洩漏下風撤離 300 公尺；槽車起火撤離 800 公尺。"],
+                respFire: ["使用抗酒精泡沫 (AR-AFFF)、乾粉或大量水霧；注意隱形火焰熱輻射。"],
+                respSpill: ["消除所有點火源，圍堵並防止流入下水道。"],
+                respFirstAid: ["立即移至新鮮空氣處並送醫，皮膚與眼睛以大量清水沖洗。"]
             },
             "137": {
                 titleZh: "物質 - 禁水性 - 腐蝕性",
                 titleEn: "Substances - Water-Reactive - Corrosive",
-                health: [
-                    "極具腐蝕性：接觸眼睛或皮膚會造成嚴重永久性化學灼傷。",
-                    "吸入酸霧或反應氣體會嚴重損傷呼吸道。"
-                ],
-                fireHazard: [
-                    "本身不可燃，但與水接觸會劇烈放熱噴濺並產生有毒/腐蝕性煙霧。",
-                    "與金屬接觸會產生高度易燃之氫氣，於密閉空間具爆炸風險。"
-                ],
-                ppe: [
-                    "穿戴正壓式 SCBA 及耐強酸鹼化學防護衣與面罩。"
-                ],
-                evac: [
-                    "初始全向隔離至少 50 公尺（液體）或 25 公尺（固體）。",
-                    "大型洩漏請查官方 ERG 2024 並視煙霧擴散情形擴大下風撤離。"
-                ],
-                respFire: [
-                    "嚴禁將水直接射入容器內部或洩漏液池！",
-                    "小火使用乾粉、蘇打灰、石灰或乾燥砂土；大火須由遠處大量水淹沒冷卻。"
-                ],
-                respSpill: [
-                    "嚴防雨水或消防水流入洩漏處。",
-                    "使用乾燥砂土、蛭石或專用抗酸吸收棉圍堵吸收，切勿使用木屑等有機可燃吸收材。"
-                ],
-                respFirstAid: [
-                    "先以乾布輕拭去表面液體，再以大量流動清水沖洗至少 20-30 分鐘。",
-                    "切勿使用鹼性物質直接塗抹傷口中和（會放熱加重灼傷）。"
-                ]
+                health: ["極具腐蝕性：接觸眼睛或皮膚會造成嚴重永久性化學灼傷。", "吸入酸霧或反應氣體會嚴重損傷呼吸道。"],
+                fireHazard: ["本身不可燃，但與水接觸會劇烈放熱噴濺並產生有毒/腐蝕性煙霧。", "與金屬接觸會產生高度易燃之氫氣，於密閉空間具爆炸風險。"],
+                ppe: ["穿戴正壓式 SCBA 及耐強酸鹼化學防護衣與面罩。"],
+                evac: ["初始全向隔離至少 50 公尺（液體）或 25 公尺（固體）。", "大型洩漏請查官方 ERG 2024 並視煙霧擴散情形擴大下風撤離。"],
+                respFire: ["嚴禁將水直接射入容器內部或洩漏液池！", "小火使用乾粉、蘇打灰、石灰或乾燥砂土；大火須由遠處大量水淹沒冷卻。"],
+                respSpill: ["嚴防雨水或消防水流入洩漏處。", "使用乾燥砂土、蛭石或專用抗酸吸收棉圍堵吸收，切勿使用木屑等有機可燃吸收材。"],
+                respFirstAid: ["先以乾布輕拭去表面液體，再以大量流動清水沖洗至少 20-30 分鐘。", "切勿使用鹼性物質直接塗抹傷口中和（會放熱加重灼傷）。"]
             },
             "143": {
                 titleZh: "氧化劑 (不穩定 / 腐蝕性)",
                 titleEn: "Oxidizers (Unstable)",
-                health: [
-                    "腐蝕性強，接觸皮膚或眼睛會造成嚴重灼傷與白化壞死。"
-                ],
-                fireHazard: [
-                    "本身不可燃，但接觸可燃物或受污染會劇烈分解並引發自燃或容器爆炸。"
-                ],
-                ppe: [
-                    "正壓式 SCBA 與耐強氧化腐蝕化學防護衣。"
-                ],
-                evac: [
-                    "初始全向隔離 50 至 100 公尺；大量洩漏或受熱槽車撤離 800 公尺。"
-                ],
-                respFire: [
-                    "使用大量水淹沒滅火與冷卻容器；切勿使用乾粉或有機吸收劑。"
-                ],
-                respSpill: [
-                    "使可燃物遠離洩漏物，切勿將外洩液體收回原槽。"
-                ],
-                respFirstAid: [
-                    "立即脫除污染衣物並以大量清水連續沖洗至少 20 分鐘。"
-                ]
+                health: ["腐蝕性強，接觸皮膚或眼睛會造成嚴重灼傷與白化壞死。"],
+                fireHazard: ["本身不可燃，但接觸可燃物或受污染會劇烈分解並引發自燃或容器爆炸。"],
+                ppe: ["正壓式 SCBA 與耐強氧化腐蝕化學防護衣。"],
+                evac: ["初始全向隔離 50 至 100 公尺；大量洩漏或受熱槽車撤離 800 公尺。"],
+                respFire: ["使用大量水淹沒滅火與冷卻容器；切勿使用乾粉或有機吸收劑。"],
+                respSpill: ["使可燃物遠離洩漏物，切勿將外洩液體收回原槽。"],
+                respFirstAid: ["立即脫除污染衣物並以大量清水連續沖洗至少 20 分鐘。"]
             },
             "154": {
                 titleZh: "毒性及/或腐蝕性物質 (不可燃)",
                 titleEn: "Substances - Toxic and/or Corrosive (Non-Combustible)",
-                health: [
-                    "強腐蝕性與毒性：接觸會造成嚴重皮膚灼傷與永久眼損傷。"
-                ],
-                fireHazard: [
-                    "不可燃，但受熱分解會釋出腐蝕性及毒性煙霧，與部分金屬接觸產生易燃氫氣。"
-                ],
-                ppe: [
-                    "正壓式 SCBA 與耐強酸鹼化學防護衣與護目面罩。"
-                ],
-                evac: [
-                    "初始全向隔離至少 50 公尺（液體）或 25 公尺（固體）。"
-                ],
-                respFire: [
-                    "使用適合周圍火源之滅火劑，遠距離水霧冷卻容器。"
-                ],
-                respSpill: [
-                    "圍堵防止流入下水道，以惰性乾燥吸收材吸收。"
-                ],
-                respFirstAid: [
-                    "大量流動清水持續沖洗至少 20-30 分鐘，切勿自行酸鹼中和。"
-                ]
+                health: ["強腐蝕性與毒性：接觸會造成嚴重皮膚灼傷與永久眼損傷。"],
+                fireHazard: ["不可燃，但受熱分解會釋出腐蝕性及毒性煙霧，與部分金屬接觸產生易燃氫氣。"],
+                ppe: ["正壓式 SCBA 與耐強酸鹼化學防護衣與護目面罩。"],
+                evac: ["初始全向隔離至少 50 公尺（液體）或 25 公尺（固體）。"],
+                respFire: ["使用適合周圍火源之滅火劑，遠距離水霧冷卻容器。"],
+                respSpill: ["圍堵防止流入下水道，以惰性乾燥吸收材吸收。"],
+                respFirstAid: ["大量流動清水持續沖洗至少 20-30 分鐘，切勿自行酸鹼中和。"]
             },
             "157": {
                 titleZh: "毒性及/或腐蝕性物質 - 不可燃 / 禁水性",
                 titleEn: "Substances - Toxic and/or Corrosive - Non-Combustible / Water-Reactive",
-                health: [
-                    "極具毒性與強腐蝕性！吸入煙霧或皮膚接觸（如氫氟酸、硝酸）可造成致命全身性中毒與嚴重肺水腫。"
-                ],
-                fireHazard: [
-                    "部分為強氧化劑（如硝酸）會引燃可燃物；遇水或潮濕空氣會釋出劇毒腐蝕煙霧。"
-                ],
-                ppe: [
-                    "強制穿戴正壓式 SCBA 與 A 級耐強酸氣密化學防護衣。"
-                ],
-                evac: [
-                    "優先依 ERG 2024 Table 1 距離執行隔離與下風防護（至少全向隔離 30-150 公尺）。"
-                ],
-                respFire: [
-                    "嚴禁將水直接射入容器內部；遠距離大量水霧抑制酸霧與冷卻槽體。"
-                ],
-                respSpill: [
-                    "全面隔離並立於上風處，防止水流入酸液池，使用專用耐酸吸收圍堵材料。"
-                ],
-                respFirstAid: [
-                    "立即脫除污染衣物大量清水沖洗（氫氟酸暴露須立即塗抹葡萄糖酸鈣凝膠並緊急送醫）。"
-                ]
+                health: ["極具毒性與強腐蝕性！吸入煙霧或皮膚接觸（如氫氟酸、硝酸）可造成致命全身性中毒與嚴重肺水腫。"],
+                fireHazard: ["部分為強氧化劑（如硝酸）會引燃可燃物；遇水或潮濕空氣會釋出劇毒腐蝕煙霧。"],
+                ppe: ["強制穿戴正壓式 SCBA 與 A 級耐強酸氣密化學防護衣。"],
+                evac: ["優先依 ERG 2024 Table 1 距離執行隔離與下風防護（至少全向隔離 30-150 公尺）。"],
+                respFire: ["嚴禁將水直接射入容器內部；遠距離大量水霧抑制酸霧與冷卻槽體。"],
+                respSpill: ["全面隔離並立於上風處，防止水流入酸液池，使用專用耐酸吸收圍堵材料。"],
+                respFirstAid: ["立即脫除污染衣物大量清水沖洗（氫氟酸暴露須立即塗抹葡萄糖酸鈣凝膠並緊急送醫）。"]
             }
         };
 
-        // Updated Agency Name: 環境部化學物質管理署毒災應變隊
         const RESPONDER_CHECKLIST_ITEMS = [
             "確認上風處與高地位置建立指揮站 (ICP)",
             "望遠鏡辨識 UN 編號 / 危險標示，勿盲目接近",
@@ -2235,9 +1876,9 @@
         ];
 
         // =========================================================================
-        // 3. APPLICATION STATE & VERSION ANCHOR SYSTEM (v2.4)
+        // 3. APPLICATION STATE & VERSION ANCHOR SYSTEM (v2.5 Standalone Edition)
         // =========================================================================
-        const CURRENT_APP_VERSION = "v2.4";
+        const CURRENT_APP_VERSION = "v2.5";
         const STORAGE_KEYS = {
             THEME: "hazmat_erg_theme_v2",
             RECENT: "hazmat_recent_searches_v2",
@@ -2248,8 +1889,15 @@
 
         const BUILTIN_VERSION_ANCHORS = [
             {
+                id: "v2.5",
+                label: "v2.5（目前最新・獨立網站零金鑰完全自主運作版）",
+                desc: "支援任意靜態網站獨立運作：免金鑰 Tesseract.js OCR 照片辨識、經濟部商工登記公司查證、PubChem/維基頁內聯動與羅盤雙模定向。",
+                searchMode: "inpage",
+                autoStreetSync: true
+            },
+            {
                 id: "v2.4",
-                label: "v2.4（目前最新・手機羅盤傾斜補償＋觸控圓盤雙模修復）",
+                label: "v2.4（手機羅盤傾斜補償＋觸控圓盤雙模修復）",
                 desc: "修復 Android/iOS 羅盤事件覆蓋與傾斜誤差，新增感測器逾時診斷、防卡頓節流與 360° 單手拖曳羅盤圓盤。",
                 searchMode: "inpage",
                 autoStreetSync: true
@@ -2292,7 +1940,7 @@
         ];
 
         let activeVersionId = CURRENT_APP_VERSION;
-        let searchEngineMode = "inpage"; // 'inpage' | 'direct_google' | 'gemini_api'
+        let searchEngineMode = "inpage";
         let autoStreetSyncOnWindChange = true;
         let lastGoogleSearchQuery = "";
 
@@ -2310,15 +1958,14 @@
         ];
 
         let currentSubstance = BUILTIN_SUBSTANCES[0];
-        let spillSize = "small"; // 'small' | 'large'
-        let timeOfDay = "day";   // 'day' | 'night'
-        let windDirection = 135; // Direction wind blows TO (0=N, 90=E, 135=SE, 180=S, 270=W)
+        let spillSize = "small";
+        let timeOfDay = "day";
+        let windDirection = 135;
         let spillLocation = { lat: 22.6690, lng: 120.4862, label: "預設位置：屏東市中心" };
         let currentTab = "search";
         let currentMapLayerKey = "google_street";
         let gpsAutoRequested = false;
 
-        // Leaflet map objects
         let map = null;
         let currentTileLayer = null;
         let leakMarker = null;
@@ -2329,18 +1976,15 @@
         let orangeLabelMarker = null;
         let facilityMarkersLayer = null;
 
-        // Cached Overpass street & facility geometry for real-time wind-change recalculation
-        let cachedStreetScanData = null; // { lat, lng, radius, roads: [...], facilities: [...] }
+        let cachedStreetScanData = null;
         let lastStreetSummaryText = "";
         let lastFacilitySummaryText = "";
 
-        // Exported evacuation map & combined briefing image data URLs
         let lastExportedCombinedDataUrl = "";
         let lastExportedMapOnlyDataUrl = "";
 
-        // Mobile Compass Orientation State
         let compassActive = false;
-        let compassMeasureMode = "downwind"; // 'downwind' | 'upwind'
+        let compassMeasureMode = "downwind";
         let smoothedCompassHeading = null;
         let latestComputedDownwind = null;
         let compassAnimationFrame = null;
@@ -2352,12 +1996,11 @@
         let lastCompassMapSyncDeg = null;
         let isDraggingCompassDial = false;
 
-        // Photo AI Recognition State
+        let currentPhotoDataUrl = "";
         let currentPhotoBase64 = "";
         let currentPhotoMimeType = "image/jpeg";
         let lastRecognizedChemical = null;
 
-        // Checklist State
         let checklistState = new Array(RESPONDER_CHECKLIST_ITEMS.length).fill(false);
         let resetConfirmPending = false;
         let resetConfirmTimer = null;
@@ -2464,7 +2107,6 @@
                 }
             } catch (e) {}
 
-            // Fallback textarea selection copy
             const temp = document.createElement("textarea");
             temp.value = val;
             temp.style.position = "fixed";
@@ -2577,10 +2219,10 @@
             const badge = document.getElementById("api-key-status-badge");
             const input = document.getElementById("gemini-api-key-input");
             if (badge) {
-                badge.textContent = key ? "已設定本機金鑰" : "使用環境預設";
+                badge.textContent = key ? "已設定加強金鑰" : "免金鑰獨立模式";
                 badge.className = key
                     ? "text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-600/30 text-emerald-300 border border-emerald-500/50"
-                    : "text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400";
+                    : "text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300";
             }
             if (input && key && !input.value) {
                 input.value = key;
@@ -2596,7 +2238,7 @@
             }
             try { localStorage.setItem(STORAGE_KEYS.API_KEY, val); } catch (e) {}
             updateApiKeyStatusUI();
-            showToast("已儲存 Gemini API Key！", "success");
+            showToast("已儲存選填加強金鑰！", "success");
         }
 
         function clearGeminiApiKey() {
@@ -2604,7 +2246,7 @@
             const input = document.getElementById("gemini-api-key-input");
             if (input) input.value = "";
             updateApiKeyStatusUI();
-            showToast("已清除本機 API Key", "info");
+            showToast("已切換回免金鑰獨立模式", "info");
         }
 
         function showGoogleFallbackBanner(query, reasonText) {
@@ -2617,7 +2259,7 @@
             if (!banner) return;
 
             if (titleEl) titleEl.textContent = `「${query}」Google 自動檢索未完成`;
-            if (descEl) descEl.textContent = reasonText || "可直接點擊下方連結用 Google 引擎查證，或切換回 v2.4 頁內聯動模式。";
+            if (descEl) descEl.textContent = reasonText || "可直接點擊下方連結用 Google 引擎查證，或切換回 v2.5 免金鑰獨立模式。";
             if (ergLink) ergLink.href = `https://www.google.com/search?q=${encodeURIComponent(`"ERG 2024" "${query}" guide isolation distance`)}`;
             if (sdsLink) sdsLink.href = `https://www.google.com/search?q=${encodeURIComponent(`"${query}" SDS 安全資料表 繁體中文`)}`;
             banner.classList.remove("hidden");
@@ -2954,7 +2596,6 @@
 
             if (clearBtn) clearBtn.classList.toggle("hidden", val.length === 0);
 
-            // Auto switch to numeric keypad when typing pure digits
             if (/^\d+$/.test(val)) {
                 if (input && input.getAttribute("inputmode") !== "numeric") {
                     input.setAttribute("inputmode", "numeric");
@@ -2967,7 +2608,6 @@
                 return;
             }
 
-            // Instant 4-digit UN auto-trigger without needing Enter
             if (/^\d{4}$/.test(val)) {
                 const exact = getAllSearchableLocalSubstances().find(s => s.un === val);
                 if (exact) {
@@ -3038,7 +2678,6 @@
                 return;
             }
 
-            // 1. Exact or strong local match first (instant offline)
             const qLower = q.toLowerCase();
             const allLocal = getAllSearchableLocalSubstances();
             const exactLocal = allLocal.find(s =>
@@ -3055,7 +2694,6 @@
                 return;
             }
 
-            // 2. Dispatch according to active version anchor mode
             if (searchEngineMode === "direct_google") {
                 const url = `https://www.google.com/search?q=${encodeURIComponent(`"${q}" ERG 2024 SDS 繁體中文`)}`;
                 window.open(url, "_blank", "noopener,noreferrer");
@@ -3068,7 +2706,6 @@
                 return;
             }
 
-            // Default v2.3 / v2.4: In-page auto-import without page redirect and without API key
             await fetchInPageSubstanceData(q);
         }
 
@@ -3233,7 +2870,6 @@
             if (nameEnEl) nameEnEl.textContent = s.nameEn || "-";
             if (casEl) casEl.textContent = s.cas ? `CAS: ${s.cas}` : "CAS: 請查官方 SDS";
 
-            // TIH Banner vs Non-TIH Banner
             const tihBanner = document.getElementById("tih-warning-banner");
             const nonTihBanner = document.getElementById("non-tih-banner");
             const nonTihTag = document.getElementById("non-tih-guide-tag");
@@ -3243,13 +2879,11 @@
                 if (nonTihTag) nonTihTag.textContent = `GUIDE ${guideStr}`;
             }
 
-            // Polymerization (P) Banner
             const polyBanner = document.getElementById("polymerization-warning-banner");
             if (polyBanner) {
                 polyBanner.classList.toggle("hidden", !hasPoly);
             }
 
-            // Distances
             const dists = getActiveDistances();
             const iidEl = document.getElementById("card-dist-iid");
             const dayEl = document.getElementById("card-dist-day");
@@ -3261,7 +2895,6 @@
             if (nightEl) nightEl.textContent = formatDist(dists.night);
             if (distSrcEl) distSrcEl.textContent = `來源：${s.distSource || "ERG 2024 官方指南"}`;
 
-            // PPE & Prohibitions
             const ppeEl = document.getElementById("card-ppe-short");
             const prohibEl = document.getElementById("card-prohibitions");
             if (ppeEl) ppeEl.textContent = s.ppeShort || "正壓式 SCBA 與適當等級化學防護衣";
@@ -3275,7 +2908,6 @@
                 `).join("");
             }
 
-            // Collapsible SDS details
             const sds = s.sds || {};
             const ghsBadges = document.getElementById("sds-ghs-badges");
             if (ghsBadges) {
@@ -3377,7 +3009,6 @@
             const q = String(query || "").trim();
             if (!q) return;
 
-            // 1. Check fuzzy match in local extended index first
             const fuzzyMatches = findLocalSubstanceMatches(q);
             if (fuzzyMatches.length === 1) {
                 const match = fuzzyMatches[0];
@@ -3406,7 +3037,6 @@
             let detectedCas = /^\d{2,7}-\d{2}-\d$/.test(q) ? q : "";
 
             try {
-                // Parallel in-page lookup: Traditional Chinese Wikipedia + NIH PubChem
                 const wikiUrl = `https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=1&format=json&origin=*&uselang=zh-tw`;
                 const pubchemAutoUrl = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(q)}/property/Title,MolecularFormula,IUPACName/JSON`;
 
@@ -3418,7 +3048,6 @@
                 if (wikiRes.status === "fulfilled" && wikiRes.value?.query?.search?.[0]) {
                     const hit = wikiRes.value.query.search[0];
                     wikiTitleZh = hit.title || "";
-                    // Fetch Traditional Chinese summary extract
                     try {
                         const sumUrl = `https://zh.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles=${encodeURIComponent(wikiTitleZh)}&format=json&origin=*&uselang=zh-tw`;
                         const sumJson = await fetch(sumUrl).then(r => r.ok ? r.json() : null);
@@ -3439,7 +3068,6 @@
                     badges.push(`NIH PubChem CID: ${pubchemCid}`);
                 }
 
-                // If we got PubChem CID, fetch GHS & UN/CAS synonyms from PubChem PUG View
                 let ghsList = [];
                 if (pubchemCid) {
                     try {
@@ -3456,7 +3084,6 @@
                     } catch (e) {}
                 }
 
-                // Check if discovered UN or CAS matches our official ERG 2024 tables
                 if (detectedUn || detectedCas) {
                     const matchedOfficial = getAllSearchableLocalSubstances().find(s =>
                         (detectedUn && s.un === detectedUn) ||
@@ -3522,7 +3149,7 @@
         }
 
         // =========================================================================
-        // 9B. GOOGLE SEARCH GROUNDING VIA GEMINI (v2.1 ANCHOR & COMPANY LOOKUP)
+        // 9B. OPTIONAL GEMINI SEARCH GROUNDING (v2.1 ANCHOR MODE)
         // =========================================================================
         function extractTextAndSourcesFromGeminiResponse(result) {
             const candidate = result?.candidates?.[0];
@@ -3708,7 +3335,7 @@
             } catch (err) {
                 const isKeyErr = err && err.message === "API_KEY_REQUIRED";
                 const reason = isKeyErr
-                    ? "獨立本機 HTML 尚未設定 Gemini API Key。您可直接點擊下方 Google 連結查詢，或切換至 v2.4 免金鑰聯動模式。"
+                    ? "獨立本機 HTML 尚未設定 Gemini API Key。您可直接點擊下方 Google 連結查詢，或切換至 v2.5 免金鑰獨立模式。"
                     : "目前 API 暫時忙碌，您可直接點擊下方 Google 引擎連結查詢或重試。";
                 showGoogleFallbackBanner(q, reason);
             } finally {
@@ -3873,7 +3500,6 @@
         }
 
         function computeDownwindPolygonCoords(lat, lng, downwindMeters, bearingDeg) {
-            // ERG 2024 Protective Action Zone square geometry (length = downwindMeters, width = downwindMeters)
             const halfWidth = downwindMeters * 0.5;
             const leftNear = destinationPoint(lat, lng, halfWidth, (bearingDeg - 90 + 360) % 360);
             const rightNear = destinationPoint(lat, lng, halfWidth, (bearingDeg + 90) % 360);
@@ -3908,7 +3534,6 @@
             const iidMeters = dists.iid || 50;
             const padMeters = dists.pad || 0;
 
-            // 1. Orange Downwind Protective Action Zone
             if (padMeters > 0) {
                 const polyCoords = computeDownwindPolygonCoords(spillLocation.lat, spillLocation.lng, padMeters, windDirection);
                 downwindPolygon = L.polygon(polyCoords, {
@@ -3942,7 +3567,6 @@
                 }).addTo(map);
             }
 
-            // 2. Red Initial Isolation Circle
             isolationCircle = L.circle([spillLocation.lat, spillLocation.lng], {
                 radius: iidMeters,
                 color: "#dc2626",
@@ -3992,10 +3616,9 @@
         }
 
         // =========================================================================
-        // 10B. MOBILE COMPASS REAL-TIME ORIENTATION (TILT-COMPENSATED + TOUCH DIAL)
+        // 10B. MOBILE COMPASS REAL-TIME ORIENTATION
         // =========================================================================
         function computeTiltCompensatedHeading(alphaDeg, betaDeg, gammaDeg) {
-            // W3C DeviceOrientation Euler Z-X'-Y'' rotation matrix horizontal projection
             const deg2rad = Math.PI / 180;
             const alpha = (alphaDeg || 0) * deg2rad;
             const beta = (betaDeg || 0) * deg2rad;
@@ -4008,14 +3631,12 @@
             const cG = Math.cos(gamma);
             const sG = Math.sin(gamma);
 
-            // Compute compass heading vector in Earth horizontal plane
             const rA = -cA * sG - sA * sB * cG;
             const rB = -sA * sG + cA * sB * cG;
 
             let heading = Math.atan2(rA, rB) * (180 / Math.PI);
             if (heading < 0) heading += 360;
 
-            // Adjust for screen rotation (portrait vs landscape)
             let screenAngle = 0;
             if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === "number") {
                 screenAngle = window.screen.orientation.angle;
@@ -4135,7 +3756,6 @@
             if (livePanel) livePanel.classList.remove("hidden");
             hideCompassDiagnostic();
 
-            // Initialize needle with current wind direction immediately so UI is responsive
             const initNearest = getNearestCompassDirObj(windDirection);
             const readoutEl = document.getElementById("compass-downwind-readout");
             const needleEl = document.getElementById("compass-live-needle");
@@ -4237,7 +3857,6 @@
             }
         }
 
-        // Primary listener for Android Chrome / Firefox true magnetic north
         function handleDeviceOrientationAbsolute(e) {
             if (!compassActive) return;
             if (typeof e.alpha === "number" && !isNaN(e.alpha)) {
@@ -4247,18 +3866,15 @@
             }
         }
 
-        // Secondary listener for iOS Safari (webkitCompassHeading) or fallback devices
         function handleDeviceOrientationFallback(e) {
             if (!compassActive) return;
 
-            // iOS Safari provides true magnetic north in webkitCompassHeading
             if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) {
                 hasAbsoluteOrientationSource = true;
                 processRawHeadingSample(e.webkitCompassHeading, "iOS 磁力計");
                 return;
             }
 
-            // Do not allow relative alpha to overwrite true absolute orientation on Android
             if (hasAbsoluteOrientationSource) return;
 
             if (typeof e.alpha === "number" && !isNaN(e.alpha)) {
@@ -4267,7 +3883,6 @@
                     const heading = computeTiltCompensatedHeading(e.alpha, e.beta, e.gamma);
                     processRawHeadingSample(heading, "磁北絕對方位");
                 } else if (Date.now() - compassStartTimestamp > 650) {
-                    // Fallback if device only exposes relative gyroscope heading
                     const heading = computeTiltCompensatedHeading(e.alpha, e.beta, e.gamma);
                     processRawHeadingSample(heading, "裝置相對方位");
                 }
@@ -4290,7 +3905,6 @@
             if (readoutEl) readoutEl.textContent = `毒氣吹向：${nearest.zh} (${nearest.abbr}) ${downwindDeg}°`;
             if (needleEl) needleEl.style.transform = `rotate(${downwindDeg}deg)`;
 
-            // Throttle heavy Leaflet map & Overpass street recalculations to prevent mobile UI lag
             const now = Date.now();
             const degDiff = lastCompassMapSyncDeg === null
                 ? 999
@@ -5395,7 +5009,7 @@
         }
 
         // =========================================================================
-        // 15. FIELD PHOTO IMPORT & AI RECOGNITION
+        // 15. STANDALONE CLIENT-SIDE PHOTO OCR & COMPANY LOOKUP (NO API KEY NEEDED)
         // =========================================================================
         function togglePhotoRecognitionPanel(forceOpen) {
             const panel = document.getElementById("photo-recognition-panel");
@@ -5446,6 +5060,7 @@
             if (!file) return;
             try {
                 const compressed = await compressImageFileToBase64(file);
+                currentPhotoDataUrl = compressed.dataUrl;
                 currentPhotoBase64 = compressed.base64;
                 currentPhotoMimeType = compressed.mimeType;
 
@@ -5465,6 +5080,7 @@
         }
 
         function clearPhotoRecognition() {
+            currentPhotoDataUrl = "";
             currentPhotoBase64 = "";
             lastRecognizedChemical = null;
             const previewWrap = document.getElementById("photo-preview-wrap");
@@ -5473,6 +5089,116 @@
             if (previewWrap) previewWrap.classList.add("hidden");
             if (resultBox) resultBox.classList.add("hidden");
             if (companySec) companySec.classList.add("hidden");
+        }
+
+        function analyzePlacardColorsFromDataUrl(dataUrl) {
+            return new Promise((resolve) => {
+                if (!dataUrl) {
+                    resolve({ ghs: [], tankHint: "無法分析影像色彩" });
+                    return;
+                }
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const c = document.createElement("canvas");
+                        const s = 120;
+                        c.width = s;
+                        c.height = s;
+                        const ctx = c.getContext("2d");
+                        ctx.drawImage(img, 0, 0, s, s);
+                        const data = ctx.getImageData(0, 0, s, s).data;
+                        let redPx = 0, orangePx = 0, yellowPx = 0, greenPx = 0, bluePx = 0;
+                        const total = s * s;
+                        for (let i = 0; i < data.length; i += 4) {
+                            const r = data[i], g = data[i + 1], b = data[i + 2];
+                            if (r > 165 && g < 85 && b < 85) redPx++;
+                            else if (r > 190 && g >= 85 && g < 165 && b < 75) orangePx++;
+                            else if (r > 195 && g > 180 && b < 90) yellowPx++;
+                            else if (g > 140 && r < 100 && b < 110) greenPx++;
+                            else if (b > 150 && r < 95 && g < 140) bluePx++;
+                        }
+                        const ghs = [];
+                        if (redPx / total > 0.025) ghs.push("紅色菱形警戒標示 / 第2.1或3類易燃標誌");
+                        if (orangePx / total > 0.035) ghs.push("橘色 UN 危險品標示牌");
+                        if (yellowPx / total > 0.03) ghs.push("黃色氧化性 / 反應性警示標誌");
+                        if (greenPx / total > 0.03) ghs.push("綠色第2.2類高壓氣體標誌");
+                        if (bluePx / total > 0.03) ghs.push("藍色禁水性物質標誌");
+
+                        const tankHint = img.width > img.height * 1.15
+                            ? "橫向構圖（常見於槽車車身、ISO 槽櫃或廠區橫向儲槽標示）"
+                            : "直向或特寫構圖（常見於高壓鋼瓶、IBC 桶、圓桶或 GHS 標籤貼紙）";
+                        resolve({ ghs, tankHint });
+                    } catch (e) {
+                        resolve({ ghs: [], tankHint: "已載入現場照片（請結合文字辨識結果判讀）" });
+                    }
+                };
+                img.onerror = () => resolve({ ghs: [], tankHint: "已載入現場照片" });
+                img.src = dataUrl;
+            });
+        }
+
+        function parseOcrTextForHazmat(rawText) {
+            const cleanText = String(rawText || "").replace(/\r/g, "\n").trim();
+            const unSet = new Set();
+            const casSet = new Set();
+            const chemSet = new Set();
+            const companySet = new Set();
+
+            const explicitUnMatches = cleanText.matchAll(/\b(?:UN|U\.N\.|聯合國編號)\s*[:：-]?\s*(\d{4})\b/gi);
+            for (const m of explicitUnMatches) {
+                unSet.add(m[1]);
+            }
+            const knownUns = new Set(getAllSearchableLocalSubstances().map(s => s.un));
+            const fourDigitMatches = cleanText.matchAll(/\b(\d{4})\b/g);
+            for (const m of fourDigitMatches) {
+                if (knownUns.has(m[1])) unSet.add(m[1]);
+            }
+
+            const casMatches = cleanText.matchAll(/\b(\d{2,7}-\d{2}-\d)\b/g);
+            for (const m of casMatches) {
+                casSet.add(m[1]);
+            }
+
+            const lowerText = cleanText.toLowerCase();
+            getAllSearchableLocalSubstances().forEach(sub => {
+                if (sub.nameZh && cleanText.includes(sub.nameZh.replace(/\s*\(.*?\)/g, ""))) {
+                    chemSet.add(sub.nameZh);
+                } else if (sub.nameEn && sub.nameEn.length >= 4 && lowerText.includes(sub.nameEn.split(",")[0].toLowerCase())) {
+                    chemSet.add(sub.nameZh);
+                } else if (Array.isArray(sub.aliases)) {
+                    for (const al of sub.aliases) {
+                        if (al.length >= 2 && lowerText.includes(al.toLowerCase())) {
+                            chemSet.add(sub.nameZh);
+                            break;
+                        }
+                    }
+                }
+            });
+
+            const lines = cleanText.split("\n").map(l => l.trim()).filter(Boolean);
+            for (const line of lines) {
+                const compMatch = line.match(/([\u4e00-\u9fa5A-Za-z0-9]{2,20}(?:股份有限公司|有限公司|化學工業|石化|氣體|實業|通運|貨運|物流|企業|工業))/);
+                if (compMatch) {
+                    companySet.add(compMatch[1]);
+                }
+            }
+
+            const ghsDetected = [];
+            if (/危險|DANGER/i.test(cleanText)) ghsDetected.push("GHS 警示語：危險 (DANGER)");
+            if (/警告|WARNING/i.test(cleanText)) ghsDetected.push("GHS 警示語：警告 (WARNING)");
+            if (/劇毒|毒性|TOXIC|POISON/i.test(cleanText)) ghsDetected.push("毒性物質標示");
+            if (/易燃|FLAMMABLE/i.test(cleanText)) ghsDetected.push("易燃物質標示");
+            if (/腐蝕|CORROSIVE/i.test(cleanText)) ghsDetected.push("腐蝕性物質標示");
+            if (/氧化|OXIDIZ/i.test(cleanText)) ghsDetected.push("氧化性物質標示");
+
+            return {
+                unNumbers: Array.from(unSet),
+                casNumbers: Array.from(casSet),
+                chemicalNames: Array.from(chemSet),
+                companyNames: Array.from(companySet),
+                ghsKeywords: ghsDetected,
+                allDetectedText: cleanText || "（照片中未擷取到清晰可辨識文字，可嘗試拉近拍攝標示牌）"
+            };
         }
 
         async function callGeminiVision(prompt, base64Data, mimeType) {
@@ -5531,24 +5257,22 @@
         }
 
         async function runPhotoRecognition() {
-            if (!currentPhotoBase64) return;
-            if (!navigator.onLine) {
-                showToast("離線中無法執行 AI 照片辨識，請手動輸入 UN 編號查詢", "warning");
-                return;
-            }
+            if (!currentPhotoBase64 && !currentPhotoDataUrl) return;
 
             const loadingBox = document.getElementById("photo-loading-box");
+            const loadingTitle = document.getElementById("photo-loading-title");
+            const loadingSub = document.getElementById("photo-loading-sub");
             const resultBox = document.getElementById("photo-result-box");
             if (loadingBox) loadingBox.classList.remove("hidden");
             if (resultBox) resultBox.classList.add("hidden");
 
-            const visionPrompt = `你是台灣消防化災搶救影像辨識專家。請仔細檢視這張現場照片，辨識以下所有資訊並統一以「台灣繁體中文」回傳單一 JSON 區塊（包裹在 \`\`\`json ... \`\`\`），禁止簡體字：
-1. 槽體/容器外觀研判（例如：高壓液化氣體槽車、常壓液體槽車、ISO 槽櫃、鋼瓶、IBC 桶、圓桶、管線閥件等）。
-2. GHS 危害圖式（如：火焰、骷髏與交叉骨、腐蝕、氣體鋼瓶、感嘆號、環境危害等）與台灣 CNS 15030 危害標示（危害分類、警示語、危害成分）。
-3. 照片中所有可見的 UN 編號（4碼數字）、CAS No.（格式如 7782-50-5）、化學品中英文名稱、車牌/槽號/電話等數字與文字。
-4. 照片中出現的公司名稱、運輸業者、化學廠或製造商名稱（如：「XX化學工業股份有限公司」、「XX通運」等）。
+            const userApiKey = getGeminiApiKey();
+            let parsed = null;
 
-請嚴格輸出以下 JSON 格式：
+            if (userApiKey && navigator.onLine) {
+                try {
+                    if (loadingTitle) loadingTitle.textContent = "正在進行多模態 AI 影像辨識...";
+                    const visionPrompt = `你是台灣消防化災搶救影像辨識專家。請檢視這張現場照片，辨識槽體外觀、GHS 危害圖式、CNS 15030 標示、UN 編號、CAS No.、中英文數字與公司名稱，統一以「台灣繁體中文」回傳單一 JSON 區塊（包裹在 \`\`\`json ... \`\`\`）：
 {
   "tankAppearance": "槽體與容器外觀研判描述",
   "ghsPictograms": ["GHS圖式1", "GHS圖式2"],
@@ -5559,11 +5283,52 @@
   "allDetectedText": "照片中完整辨識到的中英文與數字原文",
   "companyNames": ["辨識到的公司或運輸業者全名或簡稱"]
 }`;
+                    const rawText = await callGeminiVision(visionPrompt, currentPhotoBase64, currentPhotoMimeType);
+                    parsed = extractJsonFromText(rawText);
+                } catch (e) {
+                    parsed = null;
+                }
+            }
+
+            if (!parsed) {
+                if (loadingTitle) loadingTitle.textContent = "正在執行瀏覽器端免金鑰 OCR 文字與標示辨識...";
+                if (loadingSub) loadingSub.textContent = "正在分析槽體標示牌色彩、UN/CAS 編號、中英文文字與公司名稱";
+
+                const colorInfo = await analyzePlacardColorsFromDataUrl(currentPhotoDataUrl);
+                let ocrRawText = "";
+
+                if (typeof Tesseract !== "undefined" && Tesseract.recognize) {
+                    try {
+                        const workerRes = await Tesseract.recognize(currentPhotoDataUrl, "chi_tra+eng", {
+                            logger: (m) => {
+                                if (m.status === "recognizing text" && loadingSub) {
+                                    const pct = Math.round((m.progress || 0) * 100);
+                                    loadingSub.textContent = `瀏覽器端繁中／英文光學文字辨識進度：${pct}%`;
+                                }
+                            }
+                        });
+                        ocrRawText = workerRes?.data?.text || "";
+                    } catch (ocrErr) {
+                        ocrRawText = "";
+                    }
+                }
+
+                const extracted = parseOcrTextForHazmat(ocrRawText);
+                parsed = {
+                    tankAppearance: colorInfo.tankHint,
+                    ghsPictograms: [...colorInfo.ghs, ...extracted.ghsKeywords],
+                    cns15030Summary: extracted.ghsKeywords.length > 0
+                        ? `偵測到 CNS 15030 / GHS 標示關鍵字：${extracted.ghsKeywords.join("、")}`
+                        : "已執行標示色彩與文字掃描（若標示較遠可拉近重拍）",
+                    unNumbers: extracted.unNumbers,
+                    casNumbers: extracted.casNumbers,
+                    chemicalNames: extracted.chemicalNames,
+                    allDetectedText: extracted.allDetectedText,
+                    companyNames: extracted.companyNames
+                };
+            }
 
             try {
-                const rawText = await callGeminiVision(visionPrompt, currentPhotoBase64, currentPhotoMimeType);
-                const parsed = extractJsonFromText(rawText) || {};
-
                 const tankEl = document.getElementById("photo-res-tank");
                 const ghsTagsEl = document.getElementById("photo-res-ghs-tags");
                 const cnsEl = document.getElementById("photo-res-cns");
@@ -5622,7 +5387,7 @@
                     tasks.push(importRecognizedTermToSearch(bestQuery, true));
                 }
                 if (companies.length > 0) {
-                    tasks.push(lookupCompaniesViaGoogle(companies));
+                    tasks.push(lookupCompaniesStandalone(companies));
                 } else {
                     const compSec = document.getElementById("photo-company-section");
                     if (compSec) compSec.classList.add("hidden");
@@ -5635,10 +5400,7 @@
                 }
             } catch (err) {
                 if (loadingBox) loadingBox.classList.add("hidden");
-                const msg = err?.message === "API_KEY_REQUIRED"
-                    ? "獨立本機版需在「頁內聯動檢索」展開填入 Gemini API Key 才能使用照片辨識"
-                    : "照片 AI 辨識失敗，請確認網路連線或照片清晰度";
-                showToast(msg, "error");
+                showToast("照片辨識處理異常，請重試", "error");
             }
         }
 
@@ -5687,78 +5449,114 @@
             await importRecognizedTermToSearch(lastRecognizedChemical, false);
         }
 
-        async function lookupCompaniesViaGoogle(companyNames) {
+        async function lookupCompaniesStandalone(companyNames) {
             const compSec = document.getElementById("photo-company-section");
             const compStatus = document.getElementById("photo-company-status");
             const compCards = document.getElementById("photo-company-cards");
             if (!compSec || !compCards) return;
 
             compSec.classList.remove("hidden");
-            if (compStatus) compStatus.textContent = "Google 搜尋引擎查證中...";
+            if (compStatus) compStatus.textContent = "經濟部商工登記開放資料查證中...";
             compCards.innerHTML = `<div class="text-xs text-sky-200 py-2"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i>正在查詢「${escapeHtml(companyNames.join("、"))}」之登記與聯絡資訊...</div>`;
 
-            const compSystemPrompt = `你是台灣工商登記與化學品供應鏈查證專家。請務必透過 Google 搜尋引擎查證照片中辨識到的公司名稱（台灣或國際企業），統一以「台灣繁體中文」回傳單一 JSON 區塊（包裹在 \`\`\`json ... \`\`\`），禁止簡體字。
-【嚴格規定】：所有資訊（公司全名、負責人/董事長/代表人姓名、聯繫電話、地址、主要用途/營業項目）必須來自 Google 搜尋查得的公開資料；若某欄位在公開資料中查無確切資訊，請明確填「查無公開資料」，絕對不可捏造電話號碼或人名！
-{
-  "companies": [
-    {
-      "companyName": "Google查得之完整公司名稱",
-      "representative": "負責人 / 代表人姓名（查無填：查無公開資料）",
-      "phones": ["聯繫電話1", "聯繫電話2"],
-      "address": "公司或廠區地址（選填）",
-      "mainPurpose": "公司主要用途、生產化學品或營業項目說明"
-    }
-  ]
-}`;
+            const resolvedCompanies = [];
 
-            try {
-                const { text, sources } = await callGeminiWithGoogleSearch(
-                    compSystemPrompt,
-                    `請透過 Google 搜尋查證以下公司的公開登記資料，包含公司完整名稱、負責人名稱、相關聯繫電話與公司主要用途（營業項目）：${companyNames.join("、")}`
-                );
-                const parsed = extractJsonFromText(text);
-                const list = Array.isArray(parsed?.companies) ? parsed.companies : [];
+            for (const rawName of companyNames.slice(0, 3)) {
+                const cleanKeyword = rawName.replace(/股份有限公司|有限公司/g, "").trim() || rawName;
+                let matchedGcis = null;
+                let wikiDesc = "";
 
-                if (list.length === 0) {
-                    compCards.innerHTML = `<div class="text-xs text-slate-300">未在公開網路查得「${escapeHtml(companyNames.join("、"))}」之完整登記資料。</div>`;
-                    if (compStatus) compStatus.textContent = "查無完整資料";
-                    return;
+                if (navigator.onLine) {
+                    const gcisUrl = `https://data.gcis.nat.gov.tw/od/data/api/5F64D864-61CB-4D0D-8AD9-492047CC1EA6?$format=json&$filter=${encodeURIComponent(`Company_Name like ${cleanKeyword}`)}&$top=3`;
+                    const wikiUrl = `https://zh.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles=${encodeURIComponent(rawName)}&format=json&origin=*&uselang=zh-tw`;
+
+                    const [gcisRes, wikiRes] = await Promise.allSettled([
+                        fetch(gcisUrl).then(r => r.ok ? r.json() : null),
+                        fetch(wikiUrl).then(r => r.ok ? r.json() : null)
+                    ]);
+
+                    if (gcisRes.status === "fulfilled" && Array.isArray(gcisRes.value) && gcisRes.value.length > 0) {
+                        matchedGcis = gcisRes.value.find(c => /核准設立/.test(c.Company_Status_Desc || "")) || gcisRes.value[0];
+                    }
+                    if (wikiRes.status === "fulfilled" && wikiRes.value?.query?.pages) {
+                        const firstPage = Object.values(wikiRes.value.query.pages)[0];
+                        if (firstPage && !firstPage.missing && firstPage.extract) {
+                            wikiDesc = String(firstPage.extract).slice(0, 180);
+                        }
+                    }
                 }
 
-                if (compStatus) compStatus.textContent = `已查得 ${list.length} 筆公司資訊`;
-                compCards.innerHTML = list.map(c => {
-                    const phones = Array.isArray(c.phones) ? c.phones.filter(Boolean) : [];
-                    const phoneHtml = phones.length > 0
-                        ? phones.map(p => {
-                            const dial = String(p).replace(/[^0-9+#*]/g, "");
-                            return `<a href="tel:${escapeHtml(dial)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600/30 border border-emerald-400 text-emerald-200 font-mono font-black text-xs"><i class="fa-solid fa-phone"></i> ${escapeHtml(p)}</a>`;
-                        }).join(" ")
-                        : `<span class="text-slate-400">查無公開聯繫電話</span>`;
-
-                    return `
-                        <div class="bg-slate-950/90 border border-sky-500/40 rounded-xl p-3 space-y-1.5 text-xs sm:text-sm">
-                            <div class="font-black text-base text-white">${escapeHtml(c.companyName || "-")}</div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
-                                <div><span class="text-slate-400">負責人名稱：</span><span class="font-extrabold text-amber-300">${escapeHtml(c.representative || "查無公開資料")}</span></div>
-                                <div class="flex flex-wrap items-center gap-1"><span class="text-slate-400">聯繫電話：</span>${phoneHtml}</div>
-                            </div>
-                            ${c.address ? `<div><span class="text-slate-400">地址：</span><span class="text-slate-200">${escapeHtml(c.address)}</span></div>` : ""}
-                            <div class="pt-1 border-t border-slate-800">
-                                <span class="text-slate-400 font-bold">公司主要用途：</span>
-                                <span class="text-slate-200 leading-relaxed">${escapeHtml(c.mainPurpose || "查無公開說明")}</span>
-                            </div>
-                        </div>
-                    `;
-                }).join("") + (sources && sources.length > 0 ? `
-                    <div class="pt-1 text-[11px] text-slate-400">
-                        <span class="font-bold text-sky-300">Google 來源：</span>
-                        ${sources.slice(0, 3).map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="underline text-sky-400 mr-2">${escapeHtml(s.title)}</a>`).join("")}
-                    </div>
-                ` : "");
-            } catch (e) {
-                if (compStatus) compStatus.textContent = "查證失敗";
-                compCards.innerHTML = `<div class="text-xs text-amber-300">Google 公司資訊查證暫時無法連線，辨識到的公司名稱：${escapeHtml(companyNames.join("、"))}</div>`;
+                if (matchedGcis) {
+                    const bizItems = Array.isArray(matchedGcis.Cmp_Business)
+                        ? matchedGcis.Cmp_Business.map(b => b.Business_Item_Desc).filter(Boolean).slice(0, 5).join("、")
+                        : "";
+                    resolvedCompanies.push({
+                        companyName: matchedGcis.Company_Name || rawName,
+                        representative: matchedGcis.Responsible_Name || "請點下方商工登記核對",
+                        phones: [],
+                        address: matchedGcis.Company_Location || "",
+                        mainPurpose: [
+                            matchedGcis.Company_Status_Desc ? `登記現況：${matchedGcis.Company_Status_Desc}` : "",
+                            bizItems ? `營業項目：${bizItems}` : "",
+                            wikiDesc
+                        ].filter(Boolean).join("｜") || "化學品製造／運輸相關業務（請點下方按鈕查證電話與廠區）",
+                        searchKeyword: matchedGcis.Company_Name || rawName
+                    });
+                } else {
+                    resolvedCompanies.push({
+                        companyName: rawName,
+                        representative: "請點下方「經濟部商工登記」或「Google 查電話」",
+                        phones: [],
+                        address: "",
+                        mainPurpose: wikiDesc || "照片辨識之公司／運輸業者名稱，可直接點擊下方按鈕透過 Google 搜尋引擎或經濟部商工登記查詢負責人與聯繫電話。",
+                        searchKeyword: rawName
+                    });
+                }
             }
+
+            if (compStatus) compStatus.textContent = `已整理 ${resolvedCompanies.length} 筆公司查證卡`;
+            renderCompanyResultCards(compCards, resolvedCompanies, []);
+        }
+
+        function renderCompanyResultCards(container, list, sources = []) {
+            container.innerHTML = list.map(c => {
+                const phones = Array.isArray(c.phones) ? c.phones.filter(Boolean) : [];
+                const kw = c.searchKeyword || c.companyName || "";
+                const phoneHtml = phones.length > 0
+                    ? phones.map(p => {
+                        const dial = String(p).replace(/[^0-9+#*]/g, "");
+                        return `<a href="tel:${escapeHtml(dial)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600/30 border border-emerald-400 text-emerald-200 font-mono font-black text-xs"><i class="fa-solid fa-phone"></i> ${escapeHtml(p)}</a>`;
+                    }).join(" ")
+                    : `<a href="https://www.google.com/search?q=${encodeURIComponent(`"${kw}" 電話 負責人`)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600/30 border border-blue-400 text-blue-200 font-extrabold text-xs"><i class="fa-brands fa-google"></i> Google 查電話</a>`;
+
+                return `
+                    <div class="bg-slate-950/90 border border-sky-500/40 rounded-xl p-3 space-y-2 text-xs sm:text-sm">
+                        <div class="font-black text-base text-white">${escapeHtml(c.companyName || "-")}</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                            <div><span class="text-slate-400">負責人名稱：</span><span class="font-extrabold text-amber-300">${escapeHtml(c.representative || "查無公開資料")}</span></div>
+                            <div class="flex flex-wrap items-center gap-1"><span class="text-slate-400">聯繫電話：</span>${phoneHtml}</div>
+                        </div>
+                        ${c.address ? `<div><span class="text-slate-400">登記地址：</span><span class="text-slate-200">${escapeHtml(c.address)}</span></div>` : ""}
+                        <div class="pt-1 border-t border-slate-800">
+                            <span class="text-slate-400 font-bold">公司主要用途：</span>
+                            <span class="text-slate-200 leading-relaxed">${escapeHtml(c.mainPurpose || "查無公開說明")}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 pt-1">
+                            <a href="https://www.google.com/search?q=${encodeURIComponent(`"${kw}" 公司 電話 地址 產品`)}" target="_blank" rel="noopener noreferrer" class="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white keep-white text-xs font-black flex items-center justify-center gap-1">
+                                <i class="fa-brands fa-google"></i> Google 查公司與電話
+                            </a>
+                            <a href="https://findbiz.nat.gov.tw/fts/query/QueryBar/queryInit.do?qryCond=${encodeURIComponent(kw)}" target="_blank" rel="noopener noreferrer" class="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 text-xs font-black flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-landmark"></i> 經濟部商工登記
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join("") + (sources && sources.length > 0 ? `
+                <div class="pt-1 text-[11px] text-slate-400">
+                    <span class="font-bold text-sky-300">參考來源：</span>
+                    ${sources.slice(0, 3).map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="underline text-sky-400 mr-2">${escapeHtml(s.title)}</a>`).join("")}
+                </div>
+            ` : "");
         }
 
         // =========================================================================
