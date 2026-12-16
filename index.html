@@ -1012,26 +1012,78 @@
 
             <!-- 8-Direction Large Wind Buttons (No Slider / No Angle Input) -->
             <div class="bg-slate-900 border-2 border-slate-800 rounded-2xl p-4 space-y-3">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h3 class="text-sm font-black text-white flex items-center gap-2">
                         <i class="fa-solid fa-wind text-sky-400"></i> 選擇風向（風吹向哪裡＝下風處）
                     </h3>
                     <span id="wind-dir-label" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 text-xs font-black">吹向東南 SE</span>
                 </div>
 
+                <!-- Mobile Compass Orientation Control Bar -->
+                <div class="bg-slate-950/80 border-2 border-sky-500/50 rounded-xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-regular fa-compass text-sky-400 text-lg"></i>
+                            <div>
+                                <div class="text-xs sm:text-sm font-black text-white">手機羅盤即時定向</div>
+                                <div id="compass-status-text" class="text-[11px] text-slate-400">免輸入角度，舉起手機自動量測方位</div>
+                            </div>
+                        </div>
+                        <button id="btn-toggle-compass" onclick="toggleMobileCompass()" class="touch-target px-3.5 rounded-xl bg-sky-600 hover:bg-sky-500 border-2 border-sky-400 text-white keep-white text-xs sm:text-sm font-black flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 shadow">
+                            <i id="compass-btn-icon" class="fa-solid fa-compass"></i>
+                            <span id="compass-btn-label">開啟羅盤定向</span>
+                        </button>
+                    </div>
+
+                    <!-- Live Compass Readout & Measurement Mode (Shown when Compass Active) -->
+                    <div id="compass-live-panel" class="hidden space-y-2.5 pt-2.5 border-t border-slate-800">
+                        <!-- Measurement Mode Toggle: Point Downwind vs Face Into Wind -->
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button id="compass-mode-downwind" onclick="setCompassMeasureMode('downwind')" class="touch-target px-2.5 py-2 rounded-xl bg-sky-600 border-2 border-sky-300 text-white keep-white text-xs font-black flex flex-col items-center justify-center leading-tight cursor-pointer">
+                                <span>對準下風處</span>
+                                <span class="text-[10px] opacity-90">手機指向毒氣吹去方向</span>
+                            </button>
+                            <button id="compass-mode-upwind" onclick="setCompassMeasureMode('upwind')" class="touch-target px-2.5 py-2 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-300 text-xs font-black flex flex-col items-center justify-center leading-tight cursor-pointer">
+                                <span>迎風面朝來風</span>
+                                <span class="text-[10px] opacity-80">自動反推 180° 下風處</span>
+                            </button>
+                        </div>
+
+                        <!-- Live Dial Readout + Lock Button -->
+                        <div class="flex items-center justify-between gap-3 bg-slate-900 border border-slate-700 rounded-xl p-2.5">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-12 h-12 rounded-full bg-slate-950 border-2 border-sky-400 flex items-center justify-center shrink-0 relative">
+                                    <span class="absolute top-0.5 text-[8px] font-black text-red-400">N</span>
+                                    <div id="compass-live-needle" class="transition-transform duration-100" style="transform: rotate(0deg);">
+                                        <i class="fa-solid fa-location-arrow text-sky-400 text-lg" style="transform: rotate(-45deg);"></i>
+                                    </div>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-[11px] font-bold text-slate-400">手機朝向：<span id="compass-phone-heading" class="font-mono text-slate-200">--°</span></div>
+                                    <div id="compass-downwind-readout" class="text-sm sm:text-base font-black text-amber-300 truncate">毒氣吹向：偵測中...</div>
+                                </div>
+                            </div>
+                            <button onclick="lockCompassDirection()" class="touch-target px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 border-2 border-emerald-400 text-white keep-white text-xs sm:text-sm font-black flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95">
+                                <i class="fa-solid fa-lock"></i>
+                                <span>鎖定風向</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 3x3 Compass Grid with Visual Center Arrow -->
                 <div class="grid grid-cols-3 gap-2 max-w-sm mx-auto">
-                    <button id="wind-btn-315" onclick="updateWindDirection(315)" class="wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
+                    <button id="wind-btn-315" onclick="selectManualWindDirection(315)" class="wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
                         <span>↖ NW</span><span class="text-[11px] font-bold">吹向西北</span>
                     </button>
-                    <button id="wind-btn-0" onclick="updateWindDirection(0)" class="wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
+                    <button id="wind-btn-0" onclick="selectManualWindDirection(0)" class="wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
                         <span>↑ N</span><span class="text-[11px] font-bold">吹向正北</span>
                     </button>
-                    <button id="wind-btn-45" onclick="updateWindDirection(45)" class="wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
+                    <button id="wind-btn-45" onclick="selectManualWindDirection(45)" class="wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
                         <span>↗ NE</span><span class="text-[11px] font-bold">吹向東北</span>
                     </button>
 
-                    <button id="wind-btn-270" onclick="updateWindDirection(270)" class="wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
+                    <button id="wind-btn-270" onclick="selectManualWindDirection(270)" class="wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
                         <span>← W</span><span class="text-[11px] font-bold">吹向正西</span>
                     </button>
                     <!-- Visual Wind Direction Compass Center -->
@@ -1041,17 +1093,17 @@
                         </div>
                         <span class="text-[10px] font-extrabold text-sky-300 mt-1">毒氣擴散方向</span>
                     </div>
-                    <button id="wind-btn-90" onclick="updateWindDirection(90)" class="wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
+                    <button id="wind-btn-90" onclick="selectManualWindDirection(90)" class="wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
                         <span>→ E</span><span class="text-[11px] font-bold">吹向正東</span>
                     </button>
 
-                    <button id="wind-btn-225" onclick="updateWindDirection(225)" class="wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
+                    <button id="wind-btn-225" onclick="selectManualWindDirection(225)" class="wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
                         <span>↙ SW</span><span class="text-[11px] font-bold">吹向西南</span>
                     </button>
-                    <button id="wind-btn-180" onclick="updateWindDirection(180)" class="wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
+                    <button id="wind-btn-180" onclick="selectManualWindDirection(180)" class="wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
                         <span>↓ S</span><span class="text-[11px] font-bold">吹向正南</span>
                     </button>
-                    <button id="wind-btn-135" onclick="updateWindDirection(135)" class="wind-dir-btn touch-target py-3 rounded-xl bg-sky-600 border-2 border-sky-300 text-white keep-white font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
+                    <button id="wind-btn-135" onclick="selectManualWindDirection(135)" class="wind-dir-btn touch-target py-3 rounded-xl bg-sky-600 border-2 border-sky-300 text-white keep-white font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95">
                         <span>↘ SE</span><span class="text-[11px] font-bold">吹向東南</span>
                     </button>
                 </div>
@@ -1727,14 +1779,21 @@
         const nowHour = new Date().getHours();
         let timeOfDay = (nowHour >= 6 && nowHour < 18) ? "day" : "night";
         let spillSize = "small";      // 'small' | 'large'
-        let windDownwindDeg = 135;    // 0, 45, 90, 135, 180, 225, 270, 315
+        let windDownwindDeg = 135;    // 0..359 degrees (direction wind blows TOWARDS)
 
-        // Map State
+        // Mobile Compass Sensor State
+        let compassActive = false;
+        let compassMeasureMode = "downwind"; // 'downwind' (point downwind) | 'upwind' (face into wind)
+        let compassSmoothedHeading = null;
+        let compassLastMapSyncTs = 0;
+        let compassLastSyncedDeg = null;
+        let compassEventType = null;
+        let compassNoSignalTimer = null;
+
+        // Leaflet Map & Spill Location State
         let map = null;
         let mapTileLayer = null;
-        let currentMapLayer = "google_street";
-        let spillLatLng = { lat: 22.6690, lng: 120.4862 };
-        let currentLocationLabel = "預設位置：屏東市中心";
+        let currentMapLayer = "dark";
         let spillMarker = null;
         let isolationCircle = null;
         let protectivePolygon = null;
@@ -1743,37 +1802,32 @@
         let redDistLabelMarker = null;
         let orangeDistLabelMarker = null;
         let streetHighlightLayer = null;
+        let spillLatLng = { lat: 22.6690, lng: 120.4862 };
+        let currentLocationLabel = "預設位置：屏東市中心";
         let lastScannedStreets = { redZone: [], orangeZone: [], facilities: [] };
 
-        // Photo Recognition State
+        // Briefing Export & Photo Recognition State
+        let exportedMapOnlyDataUrl = null;
+        let exportedCombinedDataUrl = null;
+        let exportedCombinedBlob = null;
         let currentPhotoBase64 = null;
         let currentPhotoMime = "image/jpeg";
         let lastRecognizedChemicalQuery = null;
         let lastRecognizedChemicalMeta = null;
 
-        // Exported Evacuation Map & Briefing Image State
-        let exportedCombinedDataUrl = null;
-        let exportedMapOnlyDataUrl = null;
-        let exportedCombinedBlob = null;
-
         // =========================================================================
-        // 4. UTILITIES & OFFLINE RESILIENCE
+        // 4. CORE UTILITIES & OFFLINE STATUS DETECTION
         // =========================================================================
         function updateOnlineStatus() {
+            const isOnline = navigator.onLine;
             const offlineBanner = document.getElementById("offline-banner");
             const onlinePill = document.getElementById("online-pill");
-            if (navigator.onLine) {
-                if (offlineBanner) offlineBanner.classList.add("hidden");
-                if (onlinePill) {
-                    onlinePill.textContent = "線上";
-                    onlinePill.className = "px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shrink-0";
-                }
-            } else {
-                if (offlineBanner) offlineBanner.classList.remove("hidden");
-                if (onlinePill) {
-                    onlinePill.textContent = "離線";
-                    onlinePill.className = "px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/50 shrink-0";
-                }
+            if (offlineBanner) offlineBanner.classList.toggle("hidden", isOnline);
+            if (onlinePill) {
+                onlinePill.textContent = isOnline ? "線上" : "離線";
+                onlinePill.className = isOnline
+                    ? "px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shrink-0"
+                    : "px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-500/25 text-amber-300 border border-amber-500/50 shrink-0";
             }
         }
 
@@ -1947,6 +2001,9 @@
         }
 
         function switchTab(tabName) {
+            if (currentTab === "tih" && tabName !== "tih" && compassActive) {
+                stopMobileCompass(true);
+            }
             currentTab = tabName;
             ["search", "guide", "tih", "checklist"].forEach(t => {
                 const panel = document.getElementById(`panel-${t}`);
@@ -2695,16 +2752,24 @@
             const miniArrow = document.getElementById("map-wind-mini-arrow");
             const miniText = document.getElementById("map-wind-mini-text");
             if (miniArrow) miniArrow.style.transform = `rotate(${windDownwindDeg - 45}deg)`;
-            if (miniText) miniText.textContent = `吹向${getCardinalZh(windDownwindDeg)}`;
+            if (miniText) miniText.textContent = `吹向${getCardinalZh(windDownwindDeg)} ${Math.round(windDownwindDeg)}°`;
         }
 
-        function updateWindDirection(deg) {
-            windDownwindDeg = ((Number(deg) % 360) + 360) % 360;
+        function selectManualWindDirection(deg) {
+            if (compassActive) {
+                stopMobileCompass(true);
+            }
+            updateWindDirection(deg);
+        }
+
+        function updateWindDirection(deg, skipMapFit = false) {
+            windDownwindDeg = Math.round(((Number(deg) % 360) + 360) % 360);
+            const nearestSector = Math.round(windDownwindDeg / 45) * 45 % 360;
 
             document.querySelectorAll(".wind-dir-btn").forEach(btn => {
                 btn.className = "wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95";
             });
-            const activeBtn = document.getElementById(`wind-btn-${windDownwindDeg}`);
+            const activeBtn = document.getElementById(`wind-btn-${nearestSector}`);
             if (activeBtn) {
                 activeBtn.className = "wind-dir-btn touch-target py-3 rounded-xl bg-sky-600 border-2 border-sky-300 text-white keep-white font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95";
             }
@@ -2713,14 +2778,187 @@
             if (arrowWrap) arrowWrap.style.transform = `rotate(${windDownwindDeg}deg)`;
 
             const label = document.getElementById("wind-dir-label");
-            if (label) label.textContent = `吹向${getCardinalZh(windDownwindDeg)}`;
+            if (label) label.textContent = `吹向${getCardinalZh(windDownwindDeg)} ${windDownwindDeg}°`;
 
             updateMapHeaderStrip();
-            if (map) updateMapOverlays();
+            if (map) updateMapOverlays(skipMapFit);
             updateShareZoneText();
         }
 
-        function updateMapOverlays() {
+        // =========================================================================
+        // 10B. MOBILE COMPASS ORIENTATION FOR WIND MEASUREMENT
+        // =========================================================================
+        function setCompassMeasureMode(mode) {
+            compassMeasureMode = mode === "upwind" ? "upwind" : "downwind";
+            const btnDown = document.getElementById("compass-mode-downwind");
+            const btnUp = document.getElementById("compass-mode-upwind");
+            const activeCls = "touch-target px-2.5 py-2 rounded-xl bg-sky-600 border-2 border-sky-300 text-white keep-white text-xs font-black flex flex-col items-center justify-center leading-tight cursor-pointer";
+            const inactiveCls = "touch-target px-2.5 py-2 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-300 text-xs font-black flex flex-col items-center justify-center leading-tight cursor-pointer";
+            if (btnDown) btnDown.className = compassMeasureMode === "downwind" ? activeCls : inactiveCls;
+            if (btnUp) btnUp.className = compassMeasureMode === "upwind" ? activeCls : inactiveCls;
+
+            if (compassSmoothedHeading !== null) {
+                applyCompassHeadingToUI(compassSmoothedHeading, true);
+            }
+        }
+
+        async function toggleMobileCompass() {
+            if (compassActive) {
+                stopMobileCompass(false);
+                return;
+            }
+            await startMobileCompass();
+        }
+
+        async function startMobileCompass() {
+            if (typeof window.DeviceOrientationEvent === "undefined") {
+                showToast("此裝置不支援羅盤感測器，請改用下方 8 方位大按鈕", "warning");
+                return;
+            }
+
+            // iOS 13+ requires explicit permission requested within user gesture
+            if (typeof DeviceOrientationEvent.requestPermission === "function") {
+                try {
+                    const perm = await DeviceOrientationEvent.requestPermission();
+                    if (perm !== "granted") {
+                        showToast("未取得手機羅盤權限，請於瀏覽器設定允許動作與方向存取", "warning");
+                        return;
+                    }
+                } catch (err) {
+                    showToast("無法要求羅盤權限（需於 HTTPS 安全連線下開啟）", "error");
+                    return;
+                }
+            }
+
+            compassActive = true;
+            compassSmoothedHeading = null;
+            compassLastMapSyncTs = 0;
+            compassLastSyncedDeg = null;
+
+            const btn = document.getElementById("btn-toggle-compass");
+            const btnLabel = document.getElementById("compass-btn-label");
+            const btnIcon = document.getElementById("compass-btn-icon");
+            const livePanel = document.getElementById("compass-live-panel");
+            const statusText = document.getElementById("compass-status-text");
+
+            if (btn) btn.className = "touch-target px-3.5 rounded-xl bg-red-600 hover:bg-red-500 border-2 border-red-300 text-white keep-white text-xs sm:text-sm font-black flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 shadow";
+            if (btnLabel) btnLabel.textContent = "停止羅盤";
+            if (btnIcon) btnIcon.className = "fa-solid fa-stop";
+            if (livePanel) livePanel.classList.remove("hidden");
+            if (statusText) statusText.textContent = "羅盤偵測中：平舉手機對準風向，完成後按「鎖定風向」";
+
+            // Prefer absolute orientation on Android Chrome, fallback to standard deviceorientation (iOS webkitCompassHeading)
+            if ("ondeviceorientationabsolute" in window) {
+                compassEventType = "deviceorientationabsolute";
+            } else {
+                compassEventType = "deviceorientation";
+            }
+            window.addEventListener(compassEventType, handleDeviceOrientation, true);
+
+            // Detect desktop/no-magnetometer devices if no reading arrives within 2.5s
+            clearTimeout(compassNoSignalTimer);
+            compassNoSignalTimer = setTimeout(() => {
+                if (compassActive && compassSmoothedHeading === null) {
+                    if (statusText) statusText.textContent = "未收到羅盤訊號（桌機或無磁力計裝置請直接點選下方 8 方位按鈕）";
+                    showToast("未偵測到手機磁力計訊號，請確認使用行動裝置或改用 8 方位按鈕", "warning");
+                }
+            }, 2500);
+
+            showToast("已開啟手機羅盤，請將手機對準風向後點擊「鎖定風向」", "info");
+        }
+
+        function stopMobileCompass(silent = false) {
+            compassActive = false;
+            clearTimeout(compassNoSignalTimer);
+            if (compassEventType) {
+                window.removeEventListener(compassEventType, handleDeviceOrientation, true);
+                compassEventType = null;
+            }
+
+            const btn = document.getElementById("btn-toggle-compass");
+            const btnLabel = document.getElementById("compass-btn-label");
+            const btnIcon = document.getElementById("compass-btn-icon");
+            const livePanel = document.getElementById("compass-live-panel");
+            const statusText = document.getElementById("compass-status-text");
+
+            if (btn) btn.className = "touch-target px-3.5 rounded-xl bg-sky-600 hover:bg-sky-500 border-2 border-sky-400 text-white keep-white text-xs sm:text-sm font-black flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 shadow";
+            if (btnLabel) btnLabel.textContent = "開啟羅盤定向";
+            if (btnIcon) btnIcon.className = "fa-solid fa-compass";
+            if (livePanel) livePanel.classList.add("hidden");
+            if (statusText) statusText.textContent = `目前風向已設定：吹向 ${getCardinalZh(windDownwindDeg)} ${windDownwindDeg}°`;
+
+            if (!silent) showToast("已關閉手機羅盤即時偵測", "info");
+        }
+
+        function lockCompassDirection() {
+            if (compassSmoothedHeading !== null) {
+                applyCompassHeadingToUI(compassSmoothedHeading, true);
+            }
+            const lockedDeg = windDownwindDeg;
+            stopMobileCompass(true);
+            if (map) updateMapOverlays(false);
+            showToast(`已鎖定風向：毒氣吹向 ${getCardinalZh(lockedDeg)} (${lockedDeg}°)`, "success");
+        }
+
+        function handleDeviceOrientation(event) {
+            if (!compassActive) return;
+            let rawHeading = null;
+
+            if (typeof event.webkitCompassHeading === "number" && !isNaN(event.webkitCompassHeading)) {
+                // iOS Safari provides magnetic compass heading clockwise from North
+                rawHeading = event.webkitCompassHeading;
+            } else if (typeof event.alpha === "number" && !isNaN(event.alpha)) {
+                // Standard / Android absolute alpha is counter-clockwise from North
+                const screenAngle = (screen.orientation && typeof screen.orientation.angle === "number")
+                    ? screen.orientation.angle
+                    : (typeof window.orientation === "number" ? window.orientation : 0);
+                rawHeading = (360 - event.alpha + screenAngle) % 360;
+            }
+
+            if (rawHeading === null) return;
+            rawHeading = ((rawHeading % 360) + 360) % 360;
+
+            // Circular exponential smoothing to prevent 359° <-> 0° jitter
+            if (compassSmoothedHeading === null) {
+                compassSmoothedHeading = rawHeading;
+            } else {
+                let delta = rawHeading - compassSmoothedHeading;
+                if (delta > 180) delta -= 360;
+                if (delta < -180) delta += 360;
+                compassSmoothedHeading = (compassSmoothedHeading + delta * 0.28 + 360) % 360;
+            }
+
+            applyCompassHeadingToUI(compassSmoothedHeading, false);
+        }
+
+        function applyCompassHeadingToUI(headingDeg, forceMapUpdate = false) {
+            const phoneDeg = Math.round(((headingDeg % 360) + 360) % 360);
+            const downwindDeg = compassMeasureMode === "upwind"
+                ? (phoneDeg + 180) % 360
+                : phoneDeg;
+
+            const phoneEl = document.getElementById("compass-phone-heading");
+            const readoutEl = document.getElementById("compass-downwind-readout");
+            const needleEl = document.getElementById("compass-live-needle");
+
+            if (phoneEl) phoneEl.textContent = `${phoneDeg}° ${getCardinalZh(phoneDeg)}`;
+            if (readoutEl) readoutEl.textContent = `毒氣吹向：${getCardinalZh(downwindDeg)} ${downwindDeg}°`;
+            if (needleEl) needleEl.style.transform = `rotate(${downwindDeg}deg)`;
+
+            const now = Date.now();
+            const angleDiff = compassLastSyncedDeg === null
+                ? 999
+                : Math.min(Math.abs(downwindDeg - compassLastSyncedDeg), 360 - Math.abs(downwindDeg - compassLastSyncedDeg));
+
+            if (forceMapUpdate || (now - compassLastMapSyncTs >= 220 && angleDiff >= 3)) {
+                compassLastMapSyncTs = now;
+                compassLastSyncedDeg = downwindDeg;
+                // Skip auto fitBounds while rotating live so map doesn't jump
+                updateWindDirection(downwindDeg, !forceMapUpdate);
+            }
+        }
+
+        function updateMapOverlays(skipFitBounds = false) {
             updateMapHeaderStrip();
             if (!map) return;
 
@@ -2802,10 +3040,12 @@
                 boundsPts.push(nearLeft, farLeft, farRight, nearRight);
             }
 
-            if (boundsPts.length > 1) {
-                map.fitBounds(L.latLngBounds(boundsPts), { padding: [36, 36], maxZoom: 17 });
-            } else {
-                map.setView([spillLatLng.lat, spillLatLng.lng], 15);
+            if (!skipFitBounds) {
+                if (boundsPts.length > 1) {
+                    map.fitBounds(L.latLngBounds(boundsPts), { padding: [36, 36], maxZoom: 17 });
+                } else {
+                    map.setView([spillLatLng.lat, spillLatLng.lng], 15);
+                }
             }
         }
 
