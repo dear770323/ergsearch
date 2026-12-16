@@ -535,13 +535,13 @@
                         <!-- Evacuation Map Capture & Export Preview Box -->
                         <div id="export-map-loading" class="hidden bg-emerald-950/50 border-2 border-emerald-500/60 rounded-xl p-3 flex items-center gap-2.5 text-xs font-bold text-emerald-200">
                             <div class="w-6 h-6 rounded-full border-3 border-emerald-400/30 border-t-emerald-400 animate-spin shrink-0"></div>
-                            <span>正在擷取洩漏區域疏散地圖並合成簡報圖卡...</span>
+                            <span>正在擷取封鎖地圖（Google 街道）洩漏區域截圖並合成簡報圖卡...</span>
                         </div>
 
                         <div id="export-map-preview-wrap" class="hidden bg-slate-950/90 border-2 border-emerald-500/60 rounded-xl p-3 space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-xs font-black text-emerald-300 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-map"></i> 已擷取洩漏區域疏散圖與簡報圖卡
+                                    <i class="fa-solid fa-map"></i> 已擷取封鎖地圖（Google 街道）洩漏截圖與簡報圖卡
                                 </span>
                                 <span id="export-map-meta" class="text-[10px] font-mono text-slate-400">PNG 高解析圖檔</span>
                             </div>
@@ -3439,6 +3439,37 @@ out center tags;`;
             });
         }
 
+        // Probe Google Street tile server first (matching #tih-map 'google_street'), with street-map fallbacks if CORS is restricted
+        async function resolveGoogleStreetTileProvider(z, sampleX, sampleY) {
+            const providers = [
+                {
+                    name: "Google 街道地圖",
+                    buildUrl: (tz, tx, ty) => {
+                        const sub = Math.abs(tx + ty) % 4;
+                        return `https://mt${sub}.google.com/vt/lyrs=m&hl=zh-TW&x=${tx}&y=${ty}&z=${tz}`;
+                    }
+                },
+                {
+                    name: "OpenStreetMap 街道圖",
+                    buildUrl: (tz, tx, ty) => `https://tile.openstreetmap.org/${tz}/${tx}/${ty}.png`
+                },
+                {
+                    name: "CARTO 街道圖",
+                    buildUrl: (tz, tx, ty) => `https://a.basemaps.cartocdn.com/rastertiles/voyager/${tz}/${tx}/${ty}.png`
+                }
+            ];
+
+            for (const provider of providers) {
+                try {
+                    await loadCorsTileImage(provider.buildUrl(z, sampleX, sampleY), 2800);
+                    return provider;
+                } catch (e) {
+                    // Try next street tile provider
+                }
+            }
+            return null;
+        }
+
         function drawRoundedRectPath(ctx, x, y, w, h, r) {
             const radius = Math.min(r, w / 2, h / 2);
             ctx.beginPath();
@@ -3469,13 +3500,12 @@ out center tags;`;
             return lines;
         }
 
-        async function renderEvacuationMapCanvas(mapW = 1080, mapH = 680) {
+        async function renderEvacuationMapCanvas(mapW = 1080, mapH = 680, useLiveMapViewport = false) {
             const canvas = document.createElement("canvas");
             canvas.width = mapW;
             canvas.height = mapH;
             const ctx = canvas.getContext("2d");
 
-            const isDarkMap = currentMapLayer === "dark" || (currentTheme === "dark" && currentMapLayer !== "google_street");
             const { iid, pad } = getActiveDistances();
             const safeIid = iid && iid > 0 ? Number(iid) : 0;
             const safePad = pad && pad > 0 ? Number(pad) : 0;
@@ -3510,12 +3540,12 @@ out center tags;`;
                 if (ln > maxLng) maxLng = ln;
             });
 
-            const centerLat = (minLat + maxLat) / 2;
-            const centerLng = (minLng + maxLng) / 2;
+            let centerLat = (minLat + maxLat) / 2;
+            let centerLng = (minLng + maxLng) / 2;
 
             // Choose optimal zoom level so all zones fit comfortably with margin
             let zoom = 16;
-            for (let z = 17; z >= 10; z--) {
+            for (let z = 18; z >= 10; z--) {
                 const pMin = projectMercator(maxLat, minLng, z);
                 const pMax = projectMercator(minLat, maxLng, z);
                 const spanX = Math.abs(pMax.x - pMin.x);
@@ -3526,6 +3556,20 @@ out center tags;`;
                 }
             }
 
+            // If exporting directly from the Isolation Map tab, mirror the live #tih-map Google Street center & zoom
+            if (useLiveMapViewport && map) {
+                try {
+                    const liveCenter = map.getCenter();
+                    const liveZoom = Math.round(map.getZoom());
+                    const liveBounds = map.getBounds();
+                    if (liveBounds && liveBounds.contains([spillLatLng.lat, spillLatLng.lng]) && liveZoom >= 10 && liveZoom <= 19) {
+                        centerLat = liveCenter.lat;
+                        centerLng = liveCenter.lng;
+                        zoom = liveZoom;
+                    }
+                } catch (e) {}
+            }
+
             const centerWorld = projectMercator(centerLat, centerLng, zoom);
             const topLeftWorldX = centerWorld.x - mapW / 2;
             const topLeftWorldY = centerWorld.y - mapH / 2;
@@ -3534,11 +3578,11 @@ out center tags;`;
                 return { x: p.x - topLeftWorldX, y: p.y - topLeftWorldY };
             };
 
-            // 2. Background & Tactical Grid Fallback
-            ctx.fillStyle = isDarkMap ? "#0f172a" : "#e2e8f0";
+            // 2. Google Street-style bright background & grid fallback
+            ctx.fillStyle = "#e8eaed";
             ctx.fillRect(0, 0, mapW, mapH);
 
-            ctx.strokeStyle = isDarkMap ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)";
+            ctx.strokeStyle = "rgba(15, 23, 42, 0.08)";
             ctx.lineWidth = 1;
             for (let gx = 0; gx < mapW; gx += 60) {
                 ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, mapH); ctx.stroke();
@@ -3547,41 +3591,46 @@ out center tags;`;
                 ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(mapW, gy); ctx.stroke();
             }
 
-            // 3. Fetch CORS-safe Map Tiles (CARTO Voyager / Dark Matter)
+            // 3. Fetch Google Street Tiles (lyrs=m&hl=zh-TW) matching #tih-map, with automatic street fallback
             let loadedTileCount = 0;
+            let activeProviderName = "離線戰術格線模式";
             if (navigator.onLine) {
                 const minTileX = Math.floor(topLeftWorldX / 256);
                 const maxTileX = Math.floor((topLeftWorldX + mapW) / 256);
                 const minTileY = Math.floor(topLeftWorldY / 256);
                 const maxTileY = Math.floor((topLeftWorldY + mapH) / 256);
                 const maxIndex = Math.pow(2, zoom);
-                const tileBase = isDarkMap
-                    ? "https://a.basemaps.cartocdn.com/dark_all"
-                    : "https://a.basemaps.cartocdn.com/rastertiles/voyager";
 
-                const tileTasks = [];
-                for (let tx = minTileX; tx <= maxTileX; tx++) {
-                    for (let ty = minTileY; ty <= maxTileY; ty++) {
-                        if (ty < 0 || ty >= maxIndex) continue;
-                        const wrappedX = ((tx % maxIndex) + maxIndex) % maxIndex;
-                        const url = `${tileBase}/${zoom}/${wrappedX}/${ty}.png`;
-                        const drawX = tx * 256 - topLeftWorldX;
-                        const drawY = ty * 256 - topLeftWorldY;
-                        tileTasks.push(
-                            loadCorsTileImage(url).then(img => {
-                                ctx.drawImage(img, drawX, drawY, 256, 256);
-                                loadedTileCount++;
-                            }).catch(() => {})
-                        );
+                const centerTileX = ((Math.floor(centerWorld.x / 256) % maxIndex) + maxIndex) % maxIndex;
+                const centerTileY = Math.max(0, Math.min(maxIndex - 1, Math.floor(centerWorld.y / 256)));
+                const provider = await resolveGoogleStreetTileProvider(zoom, centerTileX, centerTileY);
+
+                if (provider) {
+                    activeProviderName = provider.name;
+                    const tileTasks = [];
+                    for (let tx = minTileX; tx <= maxTileX; tx++) {
+                        for (let ty = minTileY; ty <= maxTileY; ty++) {
+                            if (ty < 0 || ty >= maxIndex) continue;
+                            const wrappedX = ((tx % maxIndex) + maxIndex) % maxIndex;
+                            const url = provider.buildUrl(zoom, wrappedX, ty);
+                            const drawX = tx * 256 - topLeftWorldX;
+                            const drawY = ty * 256 - topLeftWorldY;
+                            tileTasks.push(
+                                loadCorsTileImage(url).then(img => {
+                                    ctx.drawImage(img, drawX, drawY, 256, 256);
+                                    loadedTileCount++;
+                                }).catch(() => {})
+                            );
+                        }
                     }
+                    await Promise.allSettled(tileTasks);
                 }
-                await Promise.allSettled(tileTasks);
             }
 
             const spillXY = toCanvasXY(spillLatLng.lat, spillLatLng.lng);
             const metersPerPx = (156543.03392 * Math.cos((spillLatLng.lat * Math.PI) / 180)) / Math.pow(2, zoom);
 
-            // 4. Draw Orange Downwind Protective Action Zone
+            // 4. Draw Orange Downwind Protective Action Zone (Matching Leaflet #tih-map)
             if (orangeCorners && farCenter) {
                 const pts = orangeCorners.map(([la, ln]) => toCanvasXY(la, ln));
                 ctx.save();
@@ -3589,7 +3638,7 @@ out center tags;`;
                 ctx.moveTo(pts[0].x, pts[0].y);
                 for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
                 ctx.closePath();
-                ctx.fillStyle = "rgba(249, 115, 22, 0.24)";
+                ctx.fillStyle = "rgba(249, 115, 22, 0.22)";
                 ctx.fill();
                 ctx.lineWidth = 4;
                 ctx.setLineDash([12, 8]);
@@ -3603,7 +3652,7 @@ out center tags;`;
                 ctx.beginPath();
                 ctx.moveTo(spillXY.x, spillXY.y);
                 ctx.lineTo(farXY.x, farXY.y);
-                ctx.strokeStyle = "#0284c7";
+                ctx.strokeStyle = "#0ea5e9";
                 ctx.lineWidth = 4;
                 ctx.setLineDash([10, 8]);
                 ctx.stroke();
@@ -3616,21 +3665,21 @@ out center tags;`;
                 ctx.lineTo(farXY.x - headLen * Math.cos(angle - Math.PI / 6), farXY.y - headLen * Math.sin(angle - Math.PI / 6));
                 ctx.lineTo(farXY.x - headLen * Math.cos(angle + Math.PI / 6), farXY.y - headLen * Math.sin(angle + Math.PI / 6));
                 ctx.closePath();
-                ctx.fillStyle = "#0284c7";
+                ctx.fillStyle = "#0ea5e9";
                 ctx.fill();
                 ctx.restore();
 
                 // Permanent Orange Distance Badge
-                drawMapBadge(ctx, farXY.x, farXY.y, `下風防護 ${formatDist(safePad)}`, "#ea580c");
+                drawMapBadge(ctx, farXY.x, farXY.y, `下風 ${formatDist(safePad)}`, "#ea580c");
             }
 
-            // 5. Draw Red Initial Isolation Circle
+            // 5. Draw Red Initial Isolation Circle (Matching Leaflet #tih-map)
             if (safeIid > 0) {
                 const radiusPx = Math.max(10, safeIid / metersPerPx);
                 ctx.save();
                 ctx.beginPath();
                 ctx.arc(spillXY.x, spillXY.y, radiusPx, 0, Math.PI * 2);
-                ctx.fillStyle = "rgba(239, 68, 68, 0.32)";
+                ctx.fillStyle = "rgba(239, 68, 68, 0.28)";
                 ctx.fill();
                 ctx.lineWidth = 4;
                 ctx.strokeStyle = "#dc2626";
@@ -3639,7 +3688,7 @@ out center tags;`;
 
                 const redBadgePt = computeDestinationPoint(spillLatLng.lat, spillLatLng.lng, (windDownwindDeg + 180) % 360, safeIid);
                 const redBadgeXY = toCanvasXY(redBadgePt[0], redBadgePt[1]);
-                drawMapBadge(ctx, redBadgeXY.x, redBadgeXY.y, `紅區隔離 ${formatDist(safeIid)}`, "#dc2626");
+                drawMapBadge(ctx, redBadgeXY.x, redBadgeXY.y, `紅區 ${formatDist(safeIid)}`, "#dc2626");
             }
 
             // 6. Draw Spill Origin Pulse Marker
@@ -3659,7 +3708,7 @@ out center tags;`;
 
             // 7. Top-Left Map Overlay Banner (Substance + Coordinates)
             ctx.save();
-            drawRoundedRectPath(ctx, 18, 18, 430, 74, 14);
+            drawRoundedRectPath(ctx, 18, 18, 460, 74, 14);
             ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
             ctx.fill();
             ctx.lineWidth = 2;
@@ -3668,7 +3717,7 @@ out center tags;`;
 
             ctx.fillStyle = "#fbbf24";
             ctx.font = "900 18px Inter, 'Noto Sans TC', sans-serif";
-            ctx.fillText(`洩漏疏散警戒圖｜UN ${currentSubstance.un} ${currentSubstance.nameZh}`, 34, 48);
+            ctx.fillText(`封鎖地圖疏散截圖｜UN ${currentSubstance.un} ${currentSubstance.nameZh}`, 34, 48);
             ctx.fillStyle = "#e2e8f0";
             ctx.font = "700 14px Inter, 'Noto Sans TC', monospace";
             ctx.fillText(`座標：${spillLatLng.lat.toFixed(5)}, ${spillLatLng.lng.toFixed(5)} (${spillSize === "small" ? "小量" : "大量"}/${timeOfDay === "day" ? "白天" : "夜間"})`, 34, 74);
@@ -3676,7 +3725,7 @@ out center tags;`;
 
             // 8. Top-Right Wind Compass Badge
             ctx.save();
-            drawRoundedRectPath(ctx, mapW - 190, 18, 172, 64, 14);
+            drawRoundedRectPath(ctx, mapW - 196, 18, 178, 64, 14);
             ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
             ctx.fill();
             ctx.lineWidth = 2;
@@ -3684,11 +3733,11 @@ out center tags;`;
             ctx.stroke();
 
             ctx.fillStyle = "#38bdf8";
-            ctx.font = "900 15px Inter, 'Noto Sans TC', sans-serif";
-            ctx.fillText(`毒氣擴散方向`, mapW - 172, 44);
+            ctx.font = "900 14px Inter, 'Noto Sans TC', sans-serif";
+            ctx.fillText(`毒氣擴散方向`, mapW - 178, 43);
             ctx.fillStyle = "#ffffff";
-            ctx.font = "900 18px Inter, 'Noto Sans TC', sans-serif";
-            ctx.fillText(`吹向 ${getCardinalZh(windDownwindDeg)}`, mapW - 172, 68);
+            ctx.font = "900 17px Inter, 'Noto Sans TC', sans-serif";
+            ctx.fillText(`吹向 ${getCardinalZh(windDownwindDeg)} ${windDownwindDeg}°`, mapW - 178, 67);
             ctx.restore();
 
             // 9. Bottom-Left Legend & Scale Bar
@@ -3712,9 +3761,9 @@ out center tags;`;
             ctx.fillText(`橘區下風防護 ${formatDist(safePad)}`, 280, mapH - 36);
             ctx.restore();
 
-            // Offline / Tile attribution notice at bottom-right
+            // Tile attribution notice at bottom-right
             ctx.save();
-            const attrText = loadedTileCount > 0 ? "圖資：CARTO / OpenStreetMap・ERG 2024" : "離線戰術格線模式・ERG 2024";
+            const attrText = loadedTileCount > 0 ? `圖資：${activeProviderName}・ERG 2024` : "離線戰術格線模式・ERG 2024";
             ctx.font = "700 12px Inter, 'Noto Sans TC', sans-serif";
             const tw = ctx.measureText(attrText).width;
             drawRoundedRectPath(ctx, mapW - tw - 32, mapH - 42, tw + 18, 26, 8);
@@ -3842,6 +3891,13 @@ out center tags;`;
         }
 
         async function oneClickExportBriefingWithMap(fromMapTab = false) {
+            // Ensure the isolation map interface uses Google Street layer for consistent spill zone visualization
+            if (map && currentMapLayer !== "google_street") {
+                setMapTileLayer("google_street");
+            }
+
+            const useLiveViewport = Boolean(fromMapTab && map);
+
             if (fromMapTab) {
                 switchTab("search");
             }
@@ -3856,8 +3912,8 @@ out center tags;`;
             if (previewWrap) previewWrap.classList.add("hidden");
 
             try {
-                // 1. Render high-res evacuation map image
-                const mapCanvas = await renderEvacuationMapCanvas(1080, 680);
+                // 1. Render high-res Google Street evacuation map screenshot
+                const mapCanvas = await renderEvacuationMapCanvas(1080, 680, useLiveViewport);
                 exportedMapOnlyDataUrl = mapCanvas.toDataURL("image/png");
 
                 // 2. Render combined briefing + evacuation map card
@@ -3867,7 +3923,7 @@ out center tags;`;
 
                 // 3. Display inline preview
                 if (previewImg) previewImg.src = exportedCombinedDataUrl;
-                if (metaEl) metaEl.textContent = `${combinedCanvas.width}×${combinedCanvas.height} PNG`;
+                if (metaEl) metaEl.textContent = `${combinedCanvas.width}×${combinedCanvas.height} PNG (Google 街道)`;
                 if (previewWrap) previewWrap.classList.remove("hidden");
 
                 // 4. Auto-download combined briefing + evacuation map PNG with one click
@@ -3875,7 +3931,7 @@ out center tags;`;
                 const fileName = `ERG2024_UN${currentSubstance.un || "0000"}_應變簡報疏散圖_${ts}.png`;
                 triggerDataUrlDownload(exportedCombinedDataUrl, fileName);
 
-                showToast("已一鍵匯出應變簡報與洩漏區域疏散圖 (PNG)！", "success");
+                showToast("已一鍵匯出應變簡報與 Google 街道洩漏區域疏散圖 (PNG)！", "success");
             } catch (err) {
                 showToast("匯出疏散圖時發生錯誤，請稍後再試", "error");
             } finally {
@@ -3912,8 +3968,11 @@ out center tags;`;
             if (loadingEl) loadingEl.classList.remove("hidden");
 
             try {
-                // Ensure the latest evacuation map image is captured and embedded
-                const mapCanvas = await renderEvacuationMapCanvas(1080, 680);
+                if (map && currentMapLayer !== "google_street") {
+                    setMapTileLayer("google_street");
+                }
+                // Ensure the latest Google Street evacuation map image is captured and embedded
+                const mapCanvas = await renderEvacuationMapCanvas(1080, 680, currentTab === "tih" && Boolean(map));
                 const mapDataUrl = mapCanvas.toDataURL("image/png");
                 exportedMapOnlyDataUrl = mapDataUrl;
 
