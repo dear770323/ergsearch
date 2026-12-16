@@ -278,10 +278,10 @@
                         <i id="theme-icon" class="fa-solid fa-sun text-amber-400 text-base"></i>
                         <span id="theme-label" class="hidden sm:inline">強光模式</span>
                     </button>
-                    <!-- @version-anchor: v2.3 Top-Right Revision Badge -->
+                    <!-- @version-anchor: v2.4 Top-Right Revision Badge -->
                     <button id="version-anchor-btn" onclick="toggleVersionAnchorDrawer()" class="touch-target px-2.5 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 border-2 border-indigo-400/70 text-xs font-black text-indigo-200 flex items-center gap-1 shrink-0 cursor-pointer active:scale-95 transition" title="檢視改版編號與喚回版本錨點">
                         <i class="fa-solid fa-anchor text-amber-400 text-xs"></i>
-                        <span id="version-badge-text" class="font-mono">v2.3</span>
+                        <span id="version-badge-text" class="font-mono">v2.4</span>
                         <i class="fa-solid fa-caret-down text-[10px] opacity-80"></i>
                     </button>
                 </div>
@@ -304,7 +304,7 @@
                     </div>
                 </div>
                 <div class="text-[11px] text-slate-400 leading-snug">
-                    目前執行：<span id="active-version-summary" class="text-amber-300 font-bold">v2.3（最新）</span>。點擊下方任一改版錨點或自訂現場快照即可立即喚回對應模式或狀態。
+                    目前執行：<span id="active-version-summary" class="text-amber-300 font-bold">v2.4（最新）</span>。點擊下方任一改版錨點或自訂現場快照即可立即喚回對應模式或狀態。
                 </div>
                 <div id="version-anchor-list" class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5"></div>
             </div>
@@ -1158,18 +1158,42 @@
                             </button>
                         </div>
 
-                        <!-- Live Dial Readout + Lock Button -->
+                        <!-- Sensor Diagnostic / Fallback Alert Banner (Shown if sensor blocked or slow) -->
+                        <div id="compass-diagnostic-box" class="hidden bg-amber-950/60 border-2 border-amber-500/80 rounded-xl p-2.5 space-y-1.5 text-xs">
+                            <div class="font-black text-amber-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                <span id="compass-diag-title">未取得手機羅盤感測器數據</span>
+                            </div>
+                            <p id="compass-diag-desc" class="text-slate-200 text-[11px] leading-relaxed">
+                                可能原因：目前處於內嵌預覽視窗、LINE/FB 內建瀏覽器或非 HTTPS 連線。請改用外部瀏覽器（Safari / Chrome）開啟，或直接用手指拖曳下方羅盤圓盤設定任意角度！
+                            </p>
+                            <div class="flex items-center gap-2 pt-0.5">
+                                <button onclick="retryMobileCompassSensor()" class="min-h-[36px] px-3 rounded-lg bg-amber-500 text-slate-950 font-black text-xs cursor-pointer">
+                                    <i class="fa-solid fa-rotate-right mr-1"></i>重新偵測感測器
+                                </button>
+                                <span class="text-[10px] text-amber-200 font-bold">提示：手持手機畫「8字形」可校正磁力計</span>
+                            </div>
+                        </div>
+
+                        <!-- Live Interactive 360° Touch-Draggable Dial Readout + Lock Button -->
                         <div class="flex items-center justify-between gap-3 bg-slate-900 border border-slate-700 rounded-xl p-2.5">
                             <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-12 h-12 rounded-full bg-slate-950 border-2 border-sky-400 flex items-center justify-center shrink-0 relative">
-                                    <span class="absolute top-0.5 text-[8px] font-black text-red-400">N</span>
-                                    <div id="compass-live-needle" class="transition-transform duration-100" style="transform: rotate(0deg);">
-                                        <i class="fa-solid fa-location-arrow text-sky-400 text-lg" style="transform: rotate(-45deg);"></i>
+                                <div id="compass-touch-dial" class="w-16 h-16 rounded-full bg-slate-950 border-2 border-sky-400 flex items-center justify-center shrink-0 relative select-none touch-none cursor-grab active:cursor-grabbing shadow-inner" title="可直接使用手指拖曳圓盤調整任意角度">
+                                    <span class="absolute top-0.5 text-[9px] font-black text-red-400 pointer-events-none">N</span>
+                                    <span class="absolute bottom-0.5 text-[8px] font-bold text-slate-500 pointer-events-none">S</span>
+                                    <span class="absolute left-1 text-[8px] font-bold text-slate-500 pointer-events-none">W</span>
+                                    <span class="absolute right-1 text-[8px] font-bold text-slate-500 pointer-events-none">E</span>
+                                    <div id="compass-live-needle" class="transition-transform duration-75 pointer-events-none" style="transform: rotate(135deg);">
+                                        <i class="fa-solid fa-location-arrow text-sky-400 text-xl" style="transform: rotate(-45deg);"></i>
                                     </div>
                                 </div>
-                                <div class="min-w-0">
-                                    <div class="text-[11px] font-bold text-slate-400">手機朝向：<span id="compass-phone-heading" class="font-mono text-slate-200">--°</span></div>
-                                    <div id="compass-downwind-readout" class="text-sm sm:text-base font-black text-amber-300 truncate">毒氣吹向：偵測中...</div>
+                                <div class="min-w-0 space-y-0.5">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="text-[11px] font-bold text-slate-400">手機朝向：<span id="compass-phone-heading" class="font-mono text-slate-200">--°</span></span>
+                                        <span id="compass-source-badge" class="px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">等待感測器</span>
+                                    </div>
+                                    <div id="compass-downwind-readout" class="text-sm sm:text-base font-black text-amber-300 truncate">毒氣吹向：東南 (SE) 135°</div>
+                                    <div class="text-[10px] text-sky-300 font-bold"><i class="fa-solid fa-hand-pointer mr-1"></i>亦可直接拖曳左側圓盤微調角度</div>
                                 </div>
                             </div>
                             <button onclick="lockCompassDirection()" class="touch-target px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 border-2 border-emerald-400 text-white keep-white text-xs sm:text-sm font-black flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95">
@@ -1352,665 +1376,9 @@
 
     <script>
         // =========================================================================
-        // 1. BUILT-IN OFFLINE ERG 2024 & SDS CORE DATABASE
+        // 3. APPLICATION STATE & VERSION ANCHOR SYSTEM (v2.4)
         // =========================================================================
-        const BUILTIN_SUBSTANCES = [
-            {
-                un: "1017",
-                cas: "7782-50-5",
-                nameZh: "氯氣",
-                nameEn: "Chlorine",
-                aliases: ["液氯", "漂白氣", "Cl2"],
-                hazardClass: "2.3",
-                guide: "124",
-                isTIH: true,
-                distSource: "ERG 2024 Table 1（綠色頁面）",
-                tih: {
-                    small: { iid: 60, day: 400, night: 1600 },
-                    large: { iid: 500, day: 3000, night: 7900 }
-                },
-                ppeShort: "正壓式 SCBA ＋ A 級全密閉化學防護衣",
-                prohibitions: [
-                    "禁止將水直接噴向洩漏口（遇水生成強腐蝕鹽酸）",
-                    "禁止穿戴一般消防衣進入熱區（無氣密防護力）",
-                    "禁止接觸可燃物或油類（強氧化劑易引發燃爆）"
-                ],
-                ghs: ["急毒性(吸入)", "氧化性氣體", "皮膚腐蝕", "水環境危害"],
-                sds: {
-                    appearance: "黃綠色氣體，強烈刺鼻漂白水味",
-                    vaporDensity: "2.48 (重於空氣，易積聚低窪)",
-                    idlh: "10 ppm",
-                    boiling: "-34.0 °C (不可燃/強氧化)",
-                    hazards: "吸入高濃度會迅速導致肺水腫、呼吸道嚴重灼傷甚至致命。屬強氧化劑，與可燃物或有機物接觸可能引發劇烈燃燒或爆炸。液態氯接觸皮膚造成嚴重凍傷。",
-                    firstAid: "立即移至新鮮空氣處。若呼吸停止立即施行人工呼吸(避免口對口接觸)。眼睛或皮膚接觸以大量清水沖洗至少20分鐘。即使無症狀亦需留院觀察遲發性肺水腫。",
-                    fire: "本身不燃，但會劇烈助燃。勿將水直接噴入洩漏口。使用霧狀水冷卻暴露於火場之鋼瓶，並從遠距離操作。",
-                    ppe: "進入熱區必須穿戴正壓式自給式空氣呼吸器 (SCBA) 及 A 級全密閉化學防護衣。一般消防衣無法提供足夠氣密保護。"
-                }
-            },
-            {
-                un: "1005",
-                cas: "7664-41-7",
-                nameZh: "無水氨 (氨氣)",
-                nameEn: "Ammonia, anhydrous",
-                aliases: ["阿摩尼亞", "液氨", "NH3", "氨"],
-                hazardClass: "2.3",
-                guide: "125",
-                isTIH: true,
-                distSource: "ERG 2024 Table 1（綠色頁面）",
-                tih: {
-                    small: { iid: 30, day: 100, night: 200 },
-                    large: { iid: 150, day: 800, night: 2200 }
-                },
-                ppeShort: "正壓式 SCBA ＋ 抗鹼 A 級氣密防護衣",
-                prohibitions: [
-                    "禁止在切斷氣源前撲滅氣體火焰（防氣爆）",
-                    "禁止讓含氨稀釋廢水直接排入河川或下水道",
-                    "禁止在密閉高濃度區域使用非防爆電器"
-                ],
-                ghs: ["急毒性(吸入)", "皮膚腐蝕", "易燃氣體(限範圍)", "水環境危害"],
-                sds: {
-                    appearance: "無色氣體，極強烈刺鼻臭味",
-                    vaporDensity: "0.59 (輕於空氣，但低溫氣霧初期會下沉)",
-                    idlh: "300 ppm",
-                    boiling: "-33.3 °C (爆炸界限 15-28%)",
-                    hazards: "具高度腐蝕性與刺激性，吸入導致喉頭痙攣、化學性肺炎與肺水腫。眼睛接觸可能導致失明。高濃度在密閉空間遇火源具爆炸風險。",
-                    firstAid: "迅速移至上風處新鮮空氣中。脫除受污染衣物，以大量清水沖洗皮膚與眼睛至少20分鐘。儘速送醫並給予氧氣治療。",
-                    fire: "切斷氣源前勿撲滅氣體火焰。以大量水霧冷卻周圍容器並驅散氨氣雲（氨極易溶於水），須防範含氨廢水污染水域。",
-                    ppe: "穿戴正壓式 SCBA 與抗鹼性氣密化學防護衣 (A 級)。現場備妥氨氣偵測器。"
-                }
-            },
-            {
-                un: "1050",
-                cas: "7647-01-0",
-                nameZh: "氯化氫 (無水)",
-                nameEn: "Hydrogen chloride, anhydrous",
-                aliases: ["鹽酸氣", "HCl", "無水鹽酸"],
-                hazardClass: "2.3",
-                guide: "125",
-                isTIH: true,
-                distSource: "ERG 2024 Table 1（綠色頁面）",
-                tih: {
-                    small: { iid: 30, day: 200, night: 800 },
-                    large: { iid: 250, day: 1800, night: 5200 }
-                },
-                ppeShort: "正壓式 SCBA ＋ 耐強酸氣密化學防護衣",
-                prohibitions: [
-                    "禁止將水直接射向洩漏口（遇水形成劇烈強酸霧）",
-                    "禁止對灼傷皮膚使用鹼性化學中和劑",
-                    "禁止讓酸液接觸金屬（會產生易燃氫氣）"
-                ],
-                ghs: ["急毒性(吸入)", "嚴重皮膚腐蝕", "加壓氣體"],
-                sds: {
-                    appearance: "無色至微黃色氣體，遇潮濕空氣形成白色酸霧",
-                    vaporDensity: "1.27 (重於空氣)",
-                    idlh: "50 ppm",
-                    boiling: "-85.0 °C (不可燃)",
-                    hazards: "遇水立即形成強酸(鹽酸)，對眼睛、皮膚及呼吸道造成嚴重化學灼傷。遇多數金屬會產生易燃氫氣，具二次爆炸風險。",
-                    firstAid: "移至新鮮空氣處，保持呼吸道暢通。眼睛與皮膚立即以大量清水連續沖洗至少20分鐘，切勿嘗試化學中和。",
-                    fire: "不可燃，但火場高溫會使鋼瓶爆裂。勿將水直接射向洩漏處，可用水霧在下風處稀釋酸霧並防止廢水流入下水道。",
-                    ppe: "正壓式 SCBA 搭配耐強酸氣密化學防護衣。"
-                }
-            },
-            {
-                un: "1079",
-                cas: "7446-09-5",
-                nameZh: "二氧化硫",
-                nameEn: "Sulfur dioxide",
-                aliases: ["亞硫酸酐", "SO2", "硫磺氣"],
-                hazardClass: "2.3",
-                guide: "125",
-                isTIH: true,
-                distSource: "ERG 2024 Table 1（綠色頁面）",
-                tih: {
-                    small: { iid: 60, day: 400, night: 1600 },
-                    large: { iid: 600, day: 4200, night: 9800 }
-                },
-                ppeShort: "正壓式 SCBA ＋ 全面式氣密防護衣",
-                prohibitions: [
-                    "禁止將水直接噴入洩漏容器內部",
-                    "禁止搓揉液態二氧化硫造成之凍傷皮膚",
-                    "禁止人員停留於低窪處（蒸氣遠重於空氣）"
-                ],
-                ghs: ["急毒性(吸入)", "皮膚腐蝕/刺激", "加壓氣體"],
-                sds: {
-                    appearance: "無色氣體，具窒息性硫磺刺鼻味",
-                    vaporDensity: "2.26 (重於空氣，沿地面擴散)",
-                    idlh: "100 ppm",
-                    boiling: "-10.0 °C (不可燃)",
-                    hazards: "劇毒吸入性氣體，遇黏膜水分生成亞硫酸造成呼吸道痙攣與肺水腫。液態洩漏接觸皮膚導致凍傷。",
-                    firstAid: "移離污染區至新鮮空氣處，給予氧氣。受凍傷處以溫水緩慢回溫，切勿搓揉，立即送醫。",
-                    fire: "不可燃。使用水霧冷卻火場附近容器，避免水直接進入洩漏容器。",
-                    ppe: "正壓式 SCBA 及全面式氣密防護衣。"
-                }
-            },
-            {
-                un: "1076",
-                cas: "75-44-5",
-                nameZh: "光氣 (碳醯氯)",
-                nameEn: "Phosgene",
-                aliases: ["碳醯氯", "COCl2", "二氯氧化碳"],
-                hazardClass: "2.3",
-                guide: "125",
-                isTIH: true,
-                distSource: "ERG 2024 Table 1（綠色頁面）",
-                tih: {
-                    small: { iid: 150, day: 1100, night: 4200 },
-                    large: { iid: 1000, day: 8000, night: 11000 }
-                },
-                ppeShort: "強制 A 級全密閉氣密防護衣 ＋ 正壓式 SCBA",
-                prohibitions: [
-                    "禁止讓疑似暴露者走動（須絕對臥床防遲發肺水腫）",
-                    "禁止直接噴水於液態光氣上",
-                    "禁止因初期無症狀就放行傷患（須留院觀察24-48小時）"
-                ],
-                ghs: ["極劇毒(吸入)", "皮膚腐蝕", "加壓氣體"],
-                sds: {
-                    appearance: "無色氣體，低濃度似發霉乾草味",
-                    vaporDensity: "3.4 (遠重於空氣，極易滯留低處)",
-                    idlh: "2 ppm",
-                    boiling: "8.2 °C (不可燃)",
-                    hazards: "極高毒性肺部傷害劑！初期症狀可能不明顯，但 4 至 24 小時內會引發致命性遲發性肺水腫。",
-                    firstAid: "所有疑似暴露者必須絕對臥床休息（避免耗氧）並強制送醫觀察至少24-48小時，及早給予氧氣。",
-                    fire: "不可燃，但遇高熱分解出有毒氯化氫與一氧化碳。切勿直接噴水於液態光氣上。",
-                    ppe: "強制穿戴最高等級 A 級氣密防護衣與正壓式 SCBA。"
-                }
-            },
-            {
-                un: "1051",
-                cas: "74-90-8",
-                nameZh: "氰化氫 (無水/穩定)",
-                nameEn: "Hydrogen cyanide, stabilized",
-                aliases: ["氫氰酸", "山埃", "HCN", "普魯士酸"],
-                hazardClass: "6.1",
-                guide: "117",
-                isTIH: true,
-                distSource: "ERG 2024 Table 1（綠色頁面）",
-                tih: {
-                    small: { iid: 60, day: 300, night: 1300 },
-                    large: { iid: 400, day: 2100, night: 6400 }
-                },
-                ppeShort: "正壓式 SCBA ＋ 防皮膚吸收 A 級防護衣",
-                prohibitions: [
-                    "禁止對傷患施行口對口人工呼吸（防救護員中毒）",
-                    "禁止在切斷氣源前撲滅火焰或帶入任何火源",
-                    "禁止未穿戴防滲透防護衣接觸液體（會經皮膚致命）"
-                ],
-                ghs: ["極劇毒(吸入/皮膚)", "極度易燃液體", "水環境危害"],
-                sds: {
-                    appearance: "無色液體或氣體，具微弱苦杏仁味",
-                    vaporDensity: "0.94 (接近空氣)",
-                    idlh: "50 ppm",
-                    boiling: "25.7 °C (閃火點 -17.8 °C)",
-                    hazards: "極劇毒且極易燃！經由吸入或皮膚吸收迅速阻斷細胞呼吸，數分鐘內可致死。未穩定時可能發生劇烈聚合爆炸。",
-                    firstAid: "急救人員須嚴格防護！立即移至空氣流通處，儘速由醫療人員施打氰化物解毒劑 (如 Hydroxocobalamin)。",
-                    fire: "極易燃，火焰呈淡藍色。遠距離以水霧冷卻槽體，使用抗酒精泡沫或乾粉滅火。",
-                    ppe: "正壓式 SCBA 與防滲透 A 級防護衣（防皮膚吸收）。"
-                }
-            },
-            {
-                un: "1040",
-                cas: "75-21-8",
-                nameZh: "環氧乙烷",
-                nameEn: "Ethylene oxide",
-                aliases: ["EO", "氧化乙烯", "C2H4O"],
-                hazardClass: "2.3",
-                guide: "119P",
-                isTIH: true,
-                distSource: "ERG 2024 Table 1（綠色頁面）",
-                tih: {
-                    small: { iid: 30, day: 100, night: 400 },
-                    large: { iid: 200, day: 1200, night: 3800 }
-                },
-                ppeShort: "正壓式 SCBA ＋ 防靜電化學防護衣",
-                prohibitions: [
-                    "禁止在切斷氣源前滅火（爆炸上限100%，無氧亦爆）",
-                    "禁止接近異常升溫儲槽（具劇烈聚合爆炸風險）",
-                    "禁止繼續穿著受污染皮鞋或手套（易滲入遲發灼傷）"
-                ],
-                ghs: ["極度易燃氣體", "致癌性", "急毒性(吸入)", "致突變性"],
-                sds: {
-                    appearance: "無色氣體，具乙醚甜味",
-                    vaporDensity: "1.49 (重於空氣)",
-                    idlh: "800 ppm",
-                    boiling: "10.7 °C (爆炸界限 3%-100%!)",
-                    hazards: "極度危險！即使無氧環境下也能自行分解爆炸（爆炸上限達100%）。具致癌性與劇烈聚合反應風險 (Guide 119P)。",
-                    firstAid: "立即脫除污染衣物（環氧乙烷滲入皮革/橡膠鞋易造成遲發灼傷），清水沖洗並移至新鮮空氣處送醫。",
-                    fire: "極難撲滅！除非能切斷氣源，否則勿滅火。遠距離大量灑水冷卻儲槽，並防範 BLEVE 爆炸（撤離半徑至少 1600m）。",
-                    ppe: "正壓式 SCBA；若進入火場需全套消防防護，洩漏處置使用防靜電化學防護衣。"
-                }
-            },
-            {
-                un: "1830",
-                cas: "7664-93-9",
-                nameZh: "硫酸 (>51%)",
-                nameEn: "Sulfuric acid",
-                aliases: ["濃硫酸", "H2SO4", "磺強水"],
-                hazardClass: "8",
-                guide: "137",
-                isTIH: false,
-                distSource: "ERG 2024 GUIDE 137（橘色頁面參考）",
-                tih: {
-                    small: { iid: 50, day: null, night: null },
-                    large: { iid: 50, day: null, night: null }
-                },
-                ppeShort: "耐強酸化學防護衣 ＋ 防酸面罩 ＋ 正壓式 SCBA",
-                prohibitions: [
-                    "禁止將水直接射入濃硫酸槽或液池（劇烈放熱噴濺）",
-                    "禁止使用木屑或有機物吸收酸液（強脫水易引燃）",
-                    "禁止用鹼性物質直接塗抹傷口中和（放熱加重灼傷）"
-                ],
-                ghs: ["嚴重皮膚腐蝕", "嚴重眼損傷", "金屬腐蝕"],
-                sds: {
-                    appearance: "無色至微黃色油狀黏稠液體",
-                    vaporDensity: "3.4 (酸霧重於空氣)",
-                    idlh: "15 mg/m³",
-                    boiling: "290 °C (不可燃/強脫水劑)",
-                    hazards: "強腐蝕性與強脫水性！與水混合會劇烈放熱噴濺，與金屬接觸產生易燃氫氣，與有機物接觸可能引發燃燒。",
-                    firstAid: "先拭去多餘酸液，再以大量流動清水持續沖洗至少30分鐘，同時脫除污染衣物，立即送醫。",
-                    fire: "嚴禁將水直接射入濃硫酸槽中！小火用乾粉、二氧化碳或蘇打灰；大火須以大量水從遠距離淹沒冷卻。",
-                    ppe: "耐強酸化學防護衣、防酸面罩、橡膠手套及正壓式 SCBA（有酸霧時）。"
-                }
-            },
-            {
-                un: "1203",
-                cas: "86290-81-5",
-                nameZh: "汽油",
-                nameEn: "Gasoline / Motor spirit",
-                aliases: ["車用汽油", "無鉛汽油", "Petrol", "油品"],
-                hazardClass: "3",
-                guide: "128",
-                isTIH: false,
-                distSource: "ERG 2024 GUIDE 128（橘色頁面撤離原則）",
-                tih: {
-                    small: { iid: 50, day: 300, night: 300 },
-                    large: { iid: 50, day: 300, night: 300 }
-                },
-                ppeShort: "全套結構消防衣帽鞋 ＋ 正壓式 SCBA",
-                prohibitions: [
-                    "禁止使用柱狀水柱滅火（會導致油面飛濺擴散）",
-                    "禁止任何火源、靜電或未熄火車輛進入下風處",
-                    "禁止對誤食汽油傷患催吐（防吸入性肺炎）"
-                ],
-                ghs: ["高度易燃液體", "吸入性危害", "致癌性", "水環境危害"],
-                sds: {
-                    appearance: "淡黃色或染色透明揮發性液體",
-                    vaporDensity: "3.0 - 4.0 (蒸氣重於空氣，易沿地面回火)",
-                    idlh: "N/A (LEL 1.4%)",
-                    boiling: "38 - 204 °C (閃火點 -43 °C)",
-                    hazards: "極易燃！蒸氣比空氣重，會沿地面擴散至遠處火源引發閃燃回火。浮於水面，可能隨水流蔓延火勢。",
-                    firstAid: "移至新鮮空氣處。若誤食切勿催吐（防吸入性肺炎）。皮膚接觸以肥皂清水洗淨。",
-                    fire: "使用泡沫 (AFFF)、乾粉或二氧化碳滅火。切勿使用柱狀水柱。槽車起火撤離 800 公尺。",
-                    ppe: "全套結構消防衣帽鞋與正壓式 SCBA，消除所有靜電與點火源。"
-                }
-            }
-        ];
-
-        // =========================================================================
-        // 2. BUILT-IN OFFLINE ERG 2024 GUIDE LIBRARY
-        // =========================================================================
-        const BUILTIN_GUIDES = {
-            "124": {
-                titleZh: "氣體 - 毒性及/或腐蝕性 - 氧化性",
-                titleEn: "Gases - Toxic and/or Corrosive - Oxidizing",
-                health: [
-                    "極具毒性：吸入或經皮膚吸收可能致命。",
-                    "接觸氣體或液化氣體可能造成嚴重灼傷、傷害或凍傷。",
-                    "火災會產生刺激性、腐蝕性及/或毒性氣體。",
-                    "消防廢水可能造成環境污染與腐蝕危害。"
-                ],
-                fireHazard: [
-                    "本身不會燃燒，但屬強氧化劑，會劇烈助長其他物質燃燒。",
-                    "蒸氣與燃料或可燃物接觸可能引發劇烈爆炸。",
-                    "受熱容器可能劇烈爆裂，並將鋼瓶碎片拋射至遠處。"
-                ],
-                ppe: [
-                    "必須穿戴正壓式自給式空氣呼吸器 (SCBA)。",
-                    "穿戴製造商特別建議之化學防護衣（A 級氣密防護衣），一般結構消防衣對此類氣體無法提供足夠保護。"
-                ],
-                evac: [
-                    "立即隔離：依據 ERG 2024 綠色頁面 Table 1 距離執行隔離與下風防護（無表列時至少全向隔離 100 公尺）。",
-                    "若槽車、火車槽車涉及火災，全向隔離 800 公尺 (1/2 英里)，並考慮初期全向撤離 800 公尺。"
-                ],
-                respFire: [
-                    "使用適合周圍火源之滅火劑（霧狀水或泡沫）。",
-                    "若無安全風險，將未受損容器移離火場；已受熱變色或安全閥作響之鋼瓶切勿接近。",
-                    "從最大安全距離使用無人固定砲塔噴灑大量水霧冷卻容器，切勿直接對洩漏口噴水。"
-                ],
-                respSpill: [
-                    "使可燃物（木材、紙張、油類等）遠離洩漏物質。",
-                    "切勿觸碰或穿越洩漏物；在不危及人員安全下設法止漏。",
-                    "使用水霧降低蒸氣雲濃度或導引蒸氣流向，避免水流直接接觸洩漏源。",
-                    "防止洩漏物與沖洗水進入下水道、地下室或密閉空間。"
-                ],
-                respFirstAid: [
-                    "確保醫療人員已了解物質危害並做好自我防護。",
-                    "立即將傷患移至新鮮空氣處，撥打 119 緊急醫療。",
-                    "若呼吸困難給予氧氣；若呼吸停止施行人工呼吸（使用單向閥面罩，切勿口對口）。",
-                    "眼睛或皮膚接觸以大量清水連續沖洗至少 20 分鐘。"
-                ]
-            },
-            "125": {
-                titleZh: "氣體 - 腐蝕性 (具毒性吸入危害)",
-                titleEn: "Gases - Corrosive",
-                health: [
-                    "毒性極高：吸入或皮膚吸收可能致命，蒸氣極具刺激性與腐蝕性。",
-                    "接觸氣體或液化氣體會造成嚴重化學灼傷與凍傷。",
-                    "部分物質可能與水反應產生強酸或有毒氣體。"
-                ],
-                fireHazard: [
-                    "部分物質雖不易燃，但高濃度於密閉空間仍可能燃燒（如氨氣）。",
-                    "受熱鋼瓶會因內壓驟升而爆裂，產生飛射物。",
-                    "部分腐蝕性氣體與金屬接觸會產生易燃氫氣。"
-                ],
-                ppe: [
-                    "必須配戴正壓式自給式空氣呼吸器 (SCBA)。",
-                    "穿戴防腐蝕全密閉氣密化學防護衣，一般消防衣僅提供有限保護且對氣態洩漏無效。"
-                ],
-                evac: [
-                    "優先參閱 ERG 2024 Table 1 (綠色頁面) 執行初始隔離與下風防護距離。",
-                    "若槽車發生火災，全向隔離並考慮初期撤離 800 公尺。"
-                ],
-                respFire: [
-                    "切斷氣源前不可撲滅洩漏氣體火焰，以免引發氣爆。",
-                    "從遠距離使用水霧冷卻暴露於火場之容器，直到火熄滅後仍需持續冷卻。",
-                    "若容器安全閥發出尖銳聲響或槽體變色，立即全面撤離。"
-                ],
-                respSpill: [
-                    "全面隔離洩漏區，人員立於上風處，遠離低窪地區。",
-                    "在不危及安全前提下關閉閥門止漏，或轉動洩漏鋼瓶使氣相朝上（減少液相噴洩）。",
-                    "切勿將水直接射向洩漏處，僅可於下風處以水霧稀釋氣雲。"
-                ],
-                respFirstAid: [
-                    "迅速移至新鮮空氣處並呼叫救護車。",
-                    "立即脫除並隔離受污染衣物與鞋襪，皮膚與眼睛以大量清水沖洗至少 20 分鐘。",
-                    "所有吸入暴露者皆需就醫觀察遲發性肺水腫。"
-                ]
-            },
-            "117": {
-                titleZh: "氣體 - 毒性 - 易燃 (極度危險)",
-                titleEn: "Gases - Toxic - Flammable (Extreme Hazard)",
-                health: [
-                    "極劇毒！極微量吸入或經由皮膚吸收即可在數分鐘內致命。",
-                    "接觸液化氣體會導致嚴重凍傷與組織壞死。"
-                ],
-                fireHazard: [
-                    "極度易燃！遇熱、火花或靜電極易引燃爆炸。",
-                    "蒸氣可能沿地面擴散至遠處火源並引發回火。",
-                    "受熱容器可能發生劇烈爆裂或聚合爆炸。"
-                ],
-                ppe: [
-                    "強制穿戴正壓式 SCBA 與防滲透 A 級氣密防護衣。",
-                    "消除所有點火源，使用防爆型通訊與偵測裝備。"
-                ],
-                evac: [
-                    "嚴格遵循 ERG 2024 Table 1 距離執行隔離與下風撤離。",
-                    "槽車涉及火災時，立即全向隔離並撤離 1600 公尺 (1 英里)。"
-                ],
-                respFire: [
-                    "除非能確保完全切斷洩漏源，否則切勿撲滅火焰。",
-                    "遠距離無人砲塔灑水冷卻，防範容器破裂。"
-                ],
-                respSpill: [
-                    "立即消除所有點火源（禁止吸菸、明火、發動車輛）。",
-                    "所有設備必須接地，防止靜電火花。",
-                    "防止氣體流入下水道、排水溝或地下室造成蓄積爆炸。"
-                ],
-                respFirstAid: [
-                    "救護人員切勿在無防護下進入熱區。",
-                    "立即移至新鮮空氣處，針對特定毒物（如氰化氫）迅速通知醫院準備專效解毒劑。"
-                ]
-            },
-            "119P": {
-                titleZh: "氣體 - 毒性 - 易燃 (具聚合爆炸危險)",
-                titleEn: "Gases - Toxic - Flammable (Polymerization Hazard)",
-                health: [
-                    "吸入可能致命，對呼吸道與皮膚造成嚴重刺激與遲發性灼傷。",
-                    "部分物質具明確致癌性與致突變性。"
-                ],
-                fireHazard: [
-                    "極度易燃且具有劇烈「自聚合 (Polymerization)」爆炸風險！",
-                    "即使在無氧環境下亦可能受熱分解爆炸，火焰可能幾乎無色。",
-                    "蒸氣比空氣重，易沿地面積聚並回火。"
-                ],
-                ppe: [
-                    "正壓式 SCBA 與防靜電化學防護衣。",
-                    "現場持續監測爆炸下限 (LEL) 與毒性氣體濃度。"
-                ],
-                evac: [
-                    "依據 Table 1 距離執行隔離；若無表列，大量洩漏下風撤離至少 800 公尺。",
-                    "若槽車起火或發生異常升溫（聚合徵兆），立即全向撤離 1600 公尺 (1 英里)。"
-                ],
-                respFire: [
-                    "遠距離大量灑水冷卻容器；若槽體溫度持續上升，立即撤離所有人員。",
-                    "切斷氣源前不可滅火。"
-                ],
-                respSpill: [
-                    "消除所有點火源，禁止任何車輛進入熱區。",
-                    "以大量水霧稀釋洩漏蒸氣並保持通風，避免形成爆炸性混合氣體。"
-                ],
-                respFirstAid: [
-                    "立即脫除所有受污染衣物與皮革製品（防滲入造成遲發性化學灼傷）。",
-                    "以大量清水沖洗至少 20 分鐘並儘速送醫。"
-                ]
-            },
-            "137": {
-                titleZh: "物質 - 禁水性 - 腐蝕性",
-                titleEn: "Substances - Water-Reactive - Corrosive",
-                health: [
-                    "極具腐蝕性：接觸眼睛或皮膚會造成嚴重永久性化學灼傷。",
-                    "吸入酸霧或反應氣體會嚴重損傷呼吸道。"
-                ],
-                fireHazard: [
-                    "本身不可燃，但與水接觸會劇烈放熱噴濺並產生有毒/腐蝕性煙霧。",
-                    "與金屬接觸會產生高度易燃之氫氣，於密閉空間具爆炸風險。"
-                ],
-                ppe: [
-                    "穿戴正壓式 SCBA 及耐強酸鹼化學防護衣與面罩。"
-                ],
-                evac: [
-                    "初始全向隔離至少 50 公尺（液體）或 25 公尺（固體）。",
-                    "大型洩漏請查官方 ERG 2024 並視煙霧擴散情形擴大下風撤離。"
-                ],
-                respFire: [
-                    "嚴禁將水直接射入容器內部或洩漏液池！",
-                    "小火使用乾粉、蘇打灰、石灰或乾燥砂土；大火須由遠處大量水淹沒冷卻。"
-                ],
-                respSpill: [
-                    "嚴防雨水或消防水流入洩漏處。",
-                    "使用乾燥砂土、蛭石或專用抗酸吸收棉圍堵吸收，切勿使用木屑等有機可燃吸收材。"
-                ],
-                respFirstAid: [
-                    "先以乾布輕拭去表面液體，再以大量流動清水沖洗至少 20-30 分鐘。",
-                    "切勿使用鹼性物質直接塗抹傷口中和（會放熱加重灼傷）。"
-                ]
-            },
-            "128": {
-                titleZh: "易燃液體 (不溶於水)",
-                titleEn: "Flammable Liquids (Water-Immiscible)",
-                health: [
-                    "吸入高濃度蒸氣會引起頭暈、嗜睡或窒息。",
-                    "火災會產生刺激性與有毒濃煙。"
-                ],
-                fireHazard: [
-                    "高度易燃：易受熱、火花或火焰引燃。",
-                    "蒸氣比空氣重，會沿地面擴散至低窪處或下水道引發爆炸與回火。",
-                    "多數液體比水輕，會浮於水面隨水流蔓延火勢。"
-                ],
-                ppe: [
-                    "穿戴正壓式 SCBA 與全套結構消防防護裝備。"
-                ],
-                evac: [
-                    "初始全向隔離至少 50 公尺；大量洩漏下風撤離至少 300 公尺。",
-                    "槽車或儲槽起火時，全向隔離並撤離 800 公尺 (1/2 英里)。"
-                ],
-                respFire: [
-                    "小火：使用乾粉、二氧化碳、水霧或一般泡沫。",
-                    "大火：使用水霧或水成膜泡沫 (AFFF)；切勿使用柱狀水柱以免飛濺。",
-                    "以水霧冷卻周圍受熱容器，防範沸溢 (Boil-over) 或 BLEVE。"
-                ],
-                respSpill: [
-                    "立即消除所有點火源，操作設備須確實接地。",
-                    "使用泡沫覆蓋液面以抑制易燃蒸氣揮發。",
-                    "以砂土或圍油索圍堵，嚴防流入下水道與河川。"
-                ],
-                respFirstAid: [
-                    "移至新鮮空氣處；若誤食切勿催吐，立即送醫。",
-                    "脫除污染衣物並以肥皂清水洗淨皮膚。"
-                ]
-            },
-            "116P": {
-                titleZh: "氣體 - 易燃 (具劇烈聚合爆炸危害)",
-                titleEn: "Gases - Flammable (Unstable / Polymerization Hazard)",
-                health: [
-                    "蒸氣可能引起頭暈或窒息，高濃度取代氧氣造成缺氧死亡。",
-                    "接觸液化氣體會造成嚴重凍傷。"
-                ],
-                fireHazard: [
-                    "極度易燃！且具尾碼「P」劇烈聚合爆炸危害，受熱或污染會引發容器爆裂。",
-                    "蒸氣比空氣重，易沿地面擴散至遠處點火源引發回火。"
-                ],
-                ppe: [
-                    "穿戴正壓式 SCBA 與全套結構消防防護裝備（防凍傷與閃燃）。"
-                ],
-                evac: [
-                    "初期全向隔離至少 100 公尺；大量洩漏下風撤離至少 800 公尺。",
-                    "槽車起火或異常升溫時，立即全向撤離 1600 公尺 (1 英里)。"
-                ],
-                respFire: [
-                    "切斷氣源前不可滅火！使用無人固定砲塔遠距離灑水冷卻容器。"
-                ],
-                respSpill: [
-                    "立即消除所有火源與靜電，保持通風並防止流入下水道。"
-                ],
-                respFirstAid: [
-                    "移至新鮮空氣處，凍傷處以溫水緩慢回溫勿搓揉。"
-                ]
-            },
-            "128P": {
-                titleZh: "易燃液體 (不溶於水・具聚合爆炸危害)",
-                titleEn: "Flammable Liquids (Water-Immiscible - Polymerization Hazard)",
-                health: [
-                    "吸入蒸氣引起頭痛、噁心或昏迷，刺激眼睛與呼吸道。"
-                ],
-                fireHazard: [
-                    "高度易燃，且具尾碼「P」聚合危害！受熱、日曬或抑聚劑失效將發生劇烈放熱聚合爆裂。",
-                    "蒸氣重於空氣，易沿地面積聚回火。"
-                ],
-                ppe: [
-                    "穿戴正壓式 SCBA 與全套防護裝備，現場監測 LEL 與儲槽溫度。"
-                ],
-                evac: [
-                    "初期全向隔離 50 公尺；大量洩漏下風撤離 300 公尺；槽車起火或異常升溫撤離 800 公尺。"
-                ],
-                respFire: [
-                    "使用抗酒精泡沫、乾粉或二氧化碳滅火；遠距離冷卻受熱儲槽，槽體升溫立即撤離。"
-                ],
-                respSpill: [
-                    "消除所有點火源，以砂土圍堵，勿使用會引發聚合的催化金屬工具。"
-                ],
-                respFirstAid: [
-                    "移至新鮮空氣處，脫除污染衣物以清水沖洗皮膚。"
-                ]
-            },
-            "131P": {
-                titleZh: "易燃液體 - 毒性 (具劇烈聚合爆炸危害)",
-                titleEn: "Flammable Liquids - Toxic (Polymerization Hazard)",
-                health: [
-                    "極具毒性：吸入、吞食或經皮膚吸收可能致命。"
-                ],
-                fireHazard: [
-                    "高度易燃且具尾碼「P」劇烈聚合爆炸危害！受熱或污染可能引發容器爆炸。"
-                ],
-                ppe: [
-                    "正壓式 SCBA 與防滲透化學防護衣。"
-                ],
-                evac: [
-                    "優先參閱 ERG 2024 Table 1 距離；槽車起火全向撤離 800 公尺。"
-                ],
-                respFire: [
-                    "使用乾粉、二氧化碳、水霧或抗酒精泡沫；遠距離冷卻容器。"
-                ],
-                respSpill: [
-                    "消除點火源，人員立於上風處，防止流入下水道。"
-                ],
-                respFirstAid: [
-                    "立即脫除污染衣物，以大量清水沖洗至少 20 分鐘並緊急送醫。"
-                ]
-            },
-            "111": {
-                titleZh: "混合裝載 / 未明示危害物質 (通用應變指南)",
-                titleEn: "Mixed Load / Unidentified Cargo",
-                health: [
-                    "吸入、食入或皮膚接觸物質可能造成嚴重傷害或死亡。",
-                    "火災或遇水反應可能產生刺激性、腐蝕性或劇毒氣體。"
-                ],
-                fireHazard: [
-                    "在辨明物質身分前，應假設具易燃、爆炸及毒性多重危害。",
-                    "受熱容器可能發生劇烈爆裂。"
-                ],
-                ppe: [
-                    "在確認物質前，進入熱區必須穿戴最高等級正壓式 SCBA 與化學防護衣。"
-                ],
-                evac: [
-                    "立即全向隔離至少 100 公尺，人員撤至上風高處；若涉及槽車火災立即撤離 800 公尺。"
-                ],
-                respFire: [
-                    "未確認是否禁水前，勿直接向物質噴水；遠距離冷卻周圍未受損容器。"
-                ],
-                respSpill: [
-                    "切勿觸碰或穿越洩漏物，立即消除所有點火源，封鎖現場並利用望遠鏡辨識標示。"
-                ],
-                respFirstAid: [
-                    "將傷患移至新鮮空氣處，脫除污染衣物以大量清水沖洗並送醫。"
-                ]
-            }
-        };
-
-        // Updated Agency Name: 環境部化學物質管理署毒災應變隊
-        const RESPONDER_CHECKLIST_ITEMS = [
-            "確認上風處與高地位置建立指揮站 (ICP)",
-            "望遠鏡辨識 UN 編號 / 危險標示，勿盲目接近",
-            "通報 119、環境部化學物質管理署毒災應變隊與周邊醫療單位",
-            "依 ERG 2024 劃定熱區(紅)、暖區(橘)與冷區",
-            "確認應變人員穿戴正確等級 PPE 與 SCBA",
-            "封鎖下風受影響街道並通知居民疏散或就地避難",
-            "設置除污走廊 (Decon) 並管制消防廢水外流",
-            "持續監測風向變化與現場氣體濃度 (PID/LEL)"
-        ];
-
-        // =========================================================================
-        // 2B. EXTENDED OFFICIAL ERG 2024 QUICK INDEX (IN-PAGE AUTO-IMPORT)
-        // =========================================================================
-        const ERG2024_EXTENDED_INDEX = [
-            { un: "1790", cas: "7664-39-3", nameZh: "氫氟酸 (氟化氫溶液)", nameEn: "Hydrofluoric acid", aliases: ["化骨水", "HF", "氟化氫"], hazardClass: "8", guide: "157", isTIH: true, distSource: "ERG 2024 Table 1（綠色頁面）", tih: { small: { iid: 30, day: 200, night: 700 }, large: { iid: 150, day: 1100, night: 3100 } }, ppeShort: "正壓式 SCBA ＋ 抗氟化氫 A 級氣密防護衣", prohibitions: ["禁止未穿戴抗氫氟酸專用手套接觸液體（會穿透皮膚蝕骨）", "禁止將水直接射入濃酸容器內", "禁止延誤葡萄糖酸鈣凝膠急救處置"] },
-            { un: "1090", cas: "67-64-1", nameZh: "丙酮", nameEn: "Acetone", aliases: ["阿西通", "二甲基酮", "C3H6O"], hazardClass: "3", guide: "127", isTIH: false, distSource: "ERG 2024 GUIDE 127（橘色頁面原則）", tih: { small: { iid: 50, day: 300, night: 300 }, large: { iid: 50, day: 300, night: 300 } }, ppeShort: "正壓式 SCBA ＋ 全套結構消防防護裝備", prohibitions: ["禁止使用一般非抗酒精泡沫滅火（水溶性會破壞泡沫）", "禁止任何明火、靜電或未熄火車輛進入下風處", "禁止用柱狀水柱直接衝擊液面"] },
-            { un: "1294", cas: "108-88-3", nameZh: "甲苯", nameEn: "Toluene", aliases: ["甲基苯", "Toluol", "C7H8"], hazardClass: "3", guide: "130", isTIH: false, distSource: "ERG 2024 GUIDE 130（橘色頁面原則）", tih: { small: { iid: 50, day: 300, night: 300 }, large: { iid: 50, day: 300, night: 300 } }, ppeShort: "正壓式 SCBA ＋ 全套結構消防防護裝備", prohibitions: ["禁止使用柱狀水柱滅火（浮於水面會蔓延火勢）", "禁止任何點火源或靜電火花靠近低窪蒸氣區", "禁止誤食催吐（防吸入性肺炎）"] },
-            { un: "1230", cas: "67-56-1", nameZh: "甲醇", nameEn: "Methanol", aliases: ["木精", "工業酒精", "CH3OH"], hazardClass: "3", guide: "131", isTIH: false, distSource: "ERG 2024 GUIDE 131（橘色頁面原則）", tih: { small: { iid: 50, day: 300, night: 300 }, large: { iid: 50, day: 300, night: 300 } }, ppeShort: "正壓式 SCBA ＋ 防滲透化學防護衣", prohibitions: ["禁止靠近無色火焰區（甲醇燃燒火焰在日光下幾乎看不見）", "禁止使用一般蛋白泡沫（必須使用抗酒精泡沫 AR-AFFF）", "禁止皮膚直接接觸或吸入蒸氣（具視神經毒性）"] },
-            { un: "2015", cas: "7722-84-1", nameZh: "過氧化氫 (>60% 穩定)", nameEn: "Hydrogen peroxide, stabilized", aliases: ["雙氧水", "高濃度雙氧水", "H2O2"], hazardClass: "5.1", guide: "143", isTIH: false, distSource: "ERG 2024 GUIDE 143（橘色頁面原則）", tih: { small: { iid: 50, day: 300, night: 300 }, large: { iid: 50, day: 300, night: 300 } }, ppeShort: "正壓式 SCBA ＋ 全套化學防護衣（勿穿皮革製品）", prohibitions: ["禁止接觸木屑、布料、油類或金屬雜質（遇有機物自燃爆炸）", "禁止穿戴皮革手套或皮鞋進入現場（會立即起火燃燒）", "禁止封死受污染或升溫之容器排氣孔（防高壓爆裂）"] },
-            { un: "2055", cas: "100-42-5", nameZh: "苯乙烯單體 (穩定)", nameEn: "Styrene monomer, stabilized", aliases: ["SM", "乙烯基苯", "C8H8"], hazardClass: "3", guide: "128P", isTIH: false, distSource: "ERG 2024 GUIDE 128P（具聚合爆炸危害）", tih: { small: { iid: 50, day: 300, night: 300 }, large: { iid: 50, day: 300, night: 300 } }, ppeShort: "正壓式 SCBA ＋ 防靜電化學防護衣", prohibitions: ["禁止接近異常升溫儲槽（具尾碼 P 劇烈聚合爆炸風險）", "禁止使用柱狀水柱滅火", "禁止混入過氧化物或酸類催化劑"] },
-            { un: "1092", cas: "107-02-8", nameZh: "丙烯醛 (穩定)", nameEn: "Acrolein, stabilized", aliases: ["丙烯醛", "C3H4O"], hazardClass: "6.1", guide: "131P", isTIH: true, distSource: "ERG 2024 Table 1（綠色頁面）", tih: { small: { iid: 150, day: 1200, night: 3600 }, large: { iid: 1000, day: 8000, night: 11000 } }, ppeShort: "正壓式 SCBA ＋ A 級全密閉化學防護衣", prohibitions: ["禁止接近受熱容器（極劇毒 TIH ＋ 尾碼 P 劇烈聚合爆炸）", "禁止任何點火源靠近洩漏區", "禁止未穿戴氣密防護衣進入熱區"] },
-            { un: "1093", cas: "107-13-1", nameZh: "丙烯腈 (穩定)", nameEn: "Acrylonitrile, stabilized", aliases: ["AN", "氰乙烯", "C3H3N"], hazardClass: "3", guide: "131P", isTIH: true, distSource: "ERG 2024 Table 1（綠色頁面）", tih: { small: { iid: 30, day: 200, night: 700 }, large: { iid: 200, day: 1300, night: 3700 } }, ppeShort: "正壓式 SCBA ＋ A 級全密閉防護衣", prohibitions: ["禁止接近異常升溫儲槽（具尾碼 P 劇烈聚合爆炸風險）", "禁止對傷患施行口對口人工呼吸（燃燒釋放氰化氫劇毒）", "禁止接觸強鹼、強酸或氧化劑"] },
-            { un: "1010", cas: "106-99-0", nameZh: "1,3-丁二烯 (抑制)", nameEn: "Butadienes, stabilized", aliases: ["丁二烯", "BD", "C4H6"], hazardClass: "2.1", guide: "116P", isTIH: false, distSource: "ERG 2024 GUIDE 116P（具聚合爆炸危害）", tih: { small: { iid: 100, day: 800, night: 800 }, large: { iid: 100, day: 800, night: 800 } }, ppeShort: "正壓式 SCBA ＋ 全套結構消防防護裝備", prohibitions: ["禁止在切斷氣源前滅火（防氣雲回火爆炸）", "禁止接近受熱或變色儲槽（具尾碼 P 劇烈聚合爆炸風險）", "禁止任何火源與靜電靠近低窪處"] },
-            { un: "1086", cas: "75-01-4", nameZh: "氯乙烯 (穩定)", nameEn: "Vinyl chloride, stabilized", aliases: ["VCM", "氯乙烯單體", "C2H3Cl"], hazardClass: "2.1", guide: "116P", isTIH: false, distSource: "ERG 2024 GUIDE 116P（具聚合爆炸危害）", tih: { small: { iid: 100, day: 800, night: 800 }, large: { iid: 100, day: 800, night: 800 } }, ppeShort: "正壓式 SCBA ＋ 全套消防防護裝備", prohibitions: ["禁止在切斷氣源前滅火（燃燒產生劇毒光氣與氯化氫）", "禁止接近受熱儲槽（具尾碼 P 劇烈聚合爆炸風險）", "禁止人員停留於低窪處"] },
-            { un: "1824", cas: "1310-73-2", nameZh: "氫氧化鈉溶液 (液鹼)", nameEn: "Sodium hydroxide solution", aliases: ["苛性鈉", "燒鹼", "片鹼", "NaOH"], hazardClass: "8", guide: "154", isTIH: false, distSource: "ERG 2024 GUIDE 154（橘色頁面原則）", tih: { small: { iid: 50, day: null, night: null }, large: { iid: 50, day: null, night: null } }, ppeShort: "耐強鹼化學防護衣 ＋ 防護面罩 ＋ 正壓式 SCBA", prohibitions: ["禁止將水直接射入濃鹼槽（劇烈放熱噴濺）", "禁止用酸液直接塗抹皮膚中和（放熱加重腐蝕）", "禁止讓鹼液接觸鋁、鋅等兩性金屬（產生易燃氫氣）"] },
-            { un: "1789", cas: "7647-01-0", nameZh: "鹽酸溶液", nameEn: "Hydrochloric acid", aliases: ["氫氯酸", "Muriatic acid", "HCl"], hazardClass: "8", guide: "157", isTIH: false, distSource: "ERG 2024 GUIDE 157（橘色頁面原則）", tih: { small: { iid: 50, day: null, night: null }, large: { iid: 50, day: null, night: null } }, ppeShort: "耐強酸化學防護衣 ＋ 正壓式 SCBA", prohibitions: ["禁止將水直接射入濃酸容器內", "禁止接觸漂白水或氰化物（會釋放劇毒氯氣或氰化氫）", "禁止接觸金屬（會產生易燃氫氣）"] },
-            { un: "2031", cas: "7697-37-2", nameZh: "硝酸", nameEn: "Nitric acid", aliases: ["硝強水", "HNO3"], hazardClass: "8", guide: "157", isTIH: false, distSource: "ERG 2024 GUIDE 157（橘色頁面原則）", tih: { small: { iid: 50, day: null, night: null }, large: { iid: 50, day: null, night: null } }, ppeShort: "正壓式 SCBA ＋ 抗強氧化強酸 A 級防護衣", prohibitions: ["禁止接觸木屑、棉布或有機物（強氧化劑會引發自燃）", "禁止吸入紅棕色二氧化氮煙霧（具致命遲發性肺水腫）", "禁止將水直接射入濃硝酸槽內"] },
-            { un: "1075", cas: "68476-85-7", nameZh: "液化石油氣 (LPG / 瓦斯)", nameEn: "Petroleum gases, liquefied", aliases: ["瓦斯", "丙烷", "丁烷", "LPG"], hazardClass: "2.1", guide: "115", isTIH: false, distSource: "ERG 2024 GUIDE 115（橘色頁面原則）", tih: { small: { iid: 100, day: 800, night: 800 }, large: { iid: 100, day: 800, night: 800 } }, ppeShort: "全套結構消防衣帽鞋 ＋ 正壓式 SCBA", prohibitions: ["禁止在切斷氣源前撲滅洩漏氣體火焰（防氣爆）", "禁止人員進入槽車兩端封頭方向（防 BLEVE 沸騰液體膨脹蒸氣爆炸）", "禁止任何火源或未熄火車輛進入下風低窪處"] },
-            { un: "1977", cas: "7727-37-9", nameZh: "液氮 (冷凍液化氮)", nameEn: "Nitrogen, refrigerated liquid", aliases: ["液態氮", "LN2", "N2"], hazardClass: "2.2", guide: "120", isTIH: false, distSource: "ERG 2024 GUIDE 120（橘色頁面原則）", tih: { small: { iid: 100, day: null, night: null }, large: { iid: 100, day: null, night: null } }, ppeShort: "正壓式 SCBA（防缺氧窒息）＋ 防低溫凍傷手套", prohibitions: ["禁止未配戴 SCBA 進入室內或低窪白霧區（極易缺氧瞬間昏迷）", "禁止直接噴水於液氮池（劇烈沸騰噴濺並加速氣化）", "禁止搓揉低溫凍傷部位"] },
-            { un: "1072", cas: "7782-44-7", nameZh: "氧氣 (壓縮)", nameEn: "Oxygen, compressed", aliases: ["高壓氧", "O2"], hazardClass: "2.2", guide: "122", isTIH: false, distSource: "ERG 2024 GUIDE 122（橘色頁面原則）", tih: { small: { iid: 100, day: null, night: null }, large: { iid: 100, day: null, night: null } }, ppeShort: "全套無油污消防防護裝備 ＋ 正壓式 SCBA", prohibitions: ["禁止讓任何油類、油脂或可燃物接觸氧氣閥門（會自燃爆炸）", "禁止人員衣物吸附高濃度氧氣後靠近火源（衣物會瞬間爆燃）", "禁止在富氧環境使用非防爆電器"] },
-            { un: "1013", cas: "124-38-9", nameZh: "二氧化碳", nameEn: "Carbon dioxide", aliases: ["CO2", "乾冰氣體"], hazardClass: "2.2", guide: "120", isTIH: false, distSource: "ERG 2024 GUIDE 120（橘色頁面原則）", tih: { small: { iid: 100, day: null, night: null }, large: { iid: 100, day: null, night: null } }, ppeShort: "正壓式 SCBA ＋ 防凍傷手套", prohibitions: ["禁止未背負 SCBA 進入地下室或低窪白霧區（高濃度致窒息與心律不整）", "禁止徒手接觸乾冰或液態二氧化碳噴口（嚴重凍傷）", "禁止受熱鋼瓶無冷卻持續曝曬"] },
-            { un: "1049", cas: "1333-74-0", nameZh: "氫氣 (壓縮)", nameEn: "Hydrogen, compressed", aliases: ["H2", "氫"], hazardClass: "2.1", guide: "115", isTIH: false, distSource: "ERG 2024 GUIDE 115（橘色頁面原則）", tih: { small: { iid: 100, day: 800, night: 800 }, large: { iid: 100, day: 800, night: 800 } }, ppeShort: "全套結構消防防護裝備 ＋ 正壓式 SCBA", prohibitions: ["禁止盲目接近洩漏點（氫氣火焰幾乎無色透明，極易誤觸灼傷）", "禁止在切斷氣源前撲滅火焰", "禁止產生任何靜電火花（最低點火能量極低）"] },
-            { un: "1114", cas: "71-43-2", nameZh: "苯", nameEn: "Benzene", aliases: ["純苯", "C6H6"], hazardClass: "3", guide: "130", isTIH: false, distSource: "ERG 2024 GUIDE 130（橘色頁面原則）", tih: { small: { iid: 50, day: 300, night: 300 }, large: { iid: 50, day: 300, night: 300 } }, ppeShort: "正壓式 SCBA ＋ 防滲透化學防護衣", prohibitions: ["禁止使用柱狀水柱滅火", "禁止無呼吸防護暴露於蒸氣（一級致癌物、造血系統劇毒）", "禁止任何火源靠近低窪處"] },
-            { un: "1307", cas: "1330-20-7", nameZh: "二甲苯", nameEn: "Xylenes", aliases: ["混合二甲苯", "C8H10"], hazardClass: "3", guide: "130", isTIH: false, distSource: "ERG 2024 GUIDE 130（橘色頁面原則）", tih: { small: { iid: 50, day: 300, night: 300 }, large: { iid: 50, day: 300, night: 300 } }, ppeShort: "正壓式 SCBA ＋ 全套消防防護裝備", prohibitions: ["禁止使用柱狀水柱滅火", "禁止讓廢液排入下水道或河川", "禁止任何火源與靜電靠近"] },
-            { un: "1689", cas: "143-33-9", nameZh: "氰化鈉", nameEn: "Sodium cyanide", aliases: ["山埃", "NaCN", "氰化物"], hazardClass: "6.1", guide: "157", isTIH: false, distSource: "ERG 2024 GUIDE 157（橘色頁面原則）", tih: { small: { iid: 50, day: 200, night: 700 }, large: { iid: 250, day: 1500, night: 4200 } }, ppeShort: "正壓式 SCBA ＋ A 級全密閉化學防護衣", prohibitions: ["禁止讓氰化物接觸任何酸類或二氧化碳滅火器（會立即釋放致命氰化氫毒氣）", "禁止對傷患施行口對口人工呼吸", "禁止未穿戴氣密防護衣接觸粉塵或溶液"] },
-            { un: "1428", cas: "7440-23-5", nameZh: "金屬鈉", nameEn: "Sodium", aliases: ["鈉金屬", "Na"], hazardClass: "4.3", guide: "138", isTIH: false, distSource: "ERG 2024 GUIDE 138（橘色頁面原則）", tih: { small: { iid: 50, day: 200, night: 500 }, large: { iid: 200, day: 1000, night: 2600 } }, ppeShort: "正壓式 SCBA ＋ 全套防火防噴濺防護裝備", prohibitions: ["絕對禁止用水或泡沫滅火（遇水劇烈爆炸並產生易燃氫氣）", "禁止使用二氧化碳或鹵化烷滅火器", "禁止讓濕氣或雨水接觸洩漏金屬鈉（須用 D 類乾粉或乾燥純鹼覆蓋）"] },
-            { un: "1999", cas: "8052-42-4", nameZh: "瀝青 (液態/柏油)", nameEn: "Tars, liquid", aliases: ["柏油", "焦油", "Asphalt"], hazardClass: "3", guide: "130", isTIH: false, distSource: "ERG 2024 GUIDE 130（橘色頁面原則）", tih: { small: { iid: 50, day: 300, night: 300 }, large: { iid: 50, day: 300, night: 300 } }, ppeShort: "正壓式 SCBA ＋ 全套防高溫噴濺防護裝備", prohibitions: ["禁止將水直接射入高溫熔融瀝青槽（水分瞬間汽化引發劇烈沸溢噴濺）", "禁止強行剝除黏附於皮膚上之冷卻瀝青", "禁止任何火源靠近加熱槽"] }
-        ];
-
-        // =========================================================================
-        // 3. APPLICATION STATE & VERSION ANCHOR SYSTEM (v2.3)
-        // =========================================================================
-        const CURRENT_APP_VERSION = "v2.3";
+        const CURRENT_APP_VERSION = "v2.4";
         const STORAGE_KEYS = {
             THEME: "hazmat_erg_theme_v2",
             RECENT: "hazmat_recent_searches_v2",
@@ -2021,8 +1389,15 @@
 
         const BUILTIN_VERSION_ANCHORS = [
             {
+                id: "v2.4",
+                label: "v2.4（目前最新・手機羅盤傾斜補償＋觸控圓盤雙模修復）",
+                desc: "修復 Android/iOS 羅盤事件覆蓋與傾斜誤差，新增感測器逾時診斷、防卡頓節流與 360° 單手拖曳羅盤圓盤。",
+                searchMode: "inpage",
+                autoStreetSync: true
+            },
+            {
                 id: "v2.3",
-                label: "v2.3（目前最新・頁內聯動匯入不轉跳）",
+                label: "v2.3（頁內聯動匯入不轉跳）",
                 desc: "查詢後不轉跳頁面，頁內自動聯動 ERG 2024 索引、繁中維基與 PubChem 匯入保命卡（免 API Key）。",
                 searchMode: "inpage",
                 autoStreetSync: true
@@ -2110,6 +1485,13 @@
         let smoothedCompassHeading = null;
         let latestComputedDownwind = null;
         let compassAnimationFrame = null;
+        let hasAbsoluteOrientationSource = false;
+        let compassWatchdogTimer = null;
+        let compassStartTimestamp = 0;
+        let compassSensorSourceName = "";
+        let lastCompassMapSyncTime = 0;
+        let lastCompassMapSyncDeg = null;
+        let isDraggingCompassDial = false;
 
         // Photo AI Recognition State
         let currentPhotoBase64 = "";
@@ -2148,1789 +1530,40 @@
         };
 
         // =========================================================================
-        // 4. CORE UTILITIES, THEME & VERSION ANCHOR RECALL
+        // 10B. MOBILE COMPASS REAL-TIME ORIENTATION (TILT-COMPENSATED + TOUCH DIAL)
         // =========================================================================
-        function escapeHtml(str) {
-            return String(str || "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#39;");
+        function computeTiltCompensatedHeading(alphaDeg, betaDeg, gammaDeg) {
+            // W3C DeviceOrientation Euler Z-X'-Y'' rotation matrix horizontal projection
+            const deg2rad = Math.PI / 180;
+            const alpha = (alphaDeg || 0) * deg2rad;
+            const beta = (betaDeg || 0) * deg2rad;
+            const gamma = (gammaDeg || 0) * deg2rad;
+
+            const cA = Math.cos(alpha);
+            const sA = Math.sin(alpha);
+            const cB = Math.cos(beta);
+            const sB = Math.sin(beta);
+            const cG = Math.cos(gamma);
+            const sG = Math.sin(gamma);
+
+            // Compute compass heading vector in Earth horizontal plane
+            const rA = -cA * sG - sA * sB * cG;
+            const rB = -sA * sG + cA * sB * cG;
+
+            let heading = Math.atan2(rA, rB) * (180 / Math.PI);
+            if (heading < 0) heading += 360;
+
+            // Adjust for screen rotation (portrait vs landscape)
+            let screenAngle = 0;
+            if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === "number") {
+                screenAngle = window.screen.orientation.angle;
+            } else if (typeof window.orientation === "number") {
+                screenAngle = window.orientation;
+            }
+            heading = (heading + screenAngle + 360) % 360;
+            return heading;
         }
 
-        function formatDist(meters) {
-            if (meters === null || meters === undefined || isNaN(meters)) return "請查官方 ERG 2024";
-            if (meters >= 1000) {
-                const km = (meters / 1000).toFixed(1).replace(/\.0$/, "");
-                return `${km} km`;
-            }
-            return `${Math.round(meters)} m`;
-        }
-
-        function showToast(msg, type = "info") {
-            const container = document.getElementById("toast-container");
-            if (!container) return;
-            const colorMap = {
-                success: "bg-emerald-600 border-emerald-300 text-white keep-white",
-                warning: "bg-amber-500 border-amber-200 text-slate-950",
-                error: "bg-red-600 border-red-300 text-white keep-white",
-                info: "bg-slate-800 border-slate-500 text-white keep-white"
-            };
-            const el = document.createElement("div");
-            el.className = `px-3.5 py-2.5 rounded-xl border-2 shadow-2xl font-extrabold text-xs sm:text-sm text-center transition-opacity duration-300 ${colorMap[type] || colorMap.info}`;
-            el.textContent = msg;
-            container.appendChild(el);
-            setTimeout(() => {
-                el.style.opacity = "0";
-                setTimeout(() => el.remove(), 320);
-            }, 2800);
-        }
-
-        function copyTextFromElement(elementId, successMsg = "已複製到剪貼簿！") {
-            const el = document.getElementById(elementId);
-            if (!el) return;
-            const text = el.value !== undefined ? el.value : el.textContent;
-            if (!text) return;
-
-            const temp = document.createElement("textarea");
-            temp.value = text;
-            temp.setAttribute("readonly", "");
-            temp.style.position = "fixed";
-            temp.style.opacity = "0";
-            document.body.appendChild(temp);
-            temp.select();
-            temp.setSelectionRange(0, 99999);
-            let ok = false;
-            try {
-                ok = document.execCommand("copy");
-            } catch (e) {
-                ok = false;
-            }
-            document.body.removeChild(temp);
-
-            if (ok) {
-                showToast(successMsg, "success");
-            } else if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text)
-                    .then(() => showToast(successMsg, "success"))
-                    .catch(() => showToast("複製失敗，請手動選取文字複製", "warning"));
-            } else {
-                showToast("請手動長按選取文字複製", "warning");
-            }
-        }
-
-        function updateOnlineStatus() {
-            const online = navigator.onLine;
-            const banner = document.getElementById("offline-banner");
-            const pill = document.getElementById("online-pill");
-            if (banner) banner.classList.toggle("hidden", online);
-            if (pill) {
-                pill.textContent = online ? "線上" : "離線";
-                pill.className = online
-                    ? "px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shrink-0"
-                    : "px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-500/30 text-amber-300 border border-amber-400 shrink-0";
-            }
-        }
-
-        function initTheme() {
-            let saved = null;
-            try { saved = localStorage.getItem(STORAGE_KEYS.THEME); } catch (e) {}
-            if (saved === "light" || saved === "dark") {
-                applyTheme(saved, false);
-            } else {
-                const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
-                applyTheme(prefersLight ? "light" : "dark", false);
-            }
-        }
-
-        function applyTheme(theme, syncMapLayer = true) {
-            document.documentElement.setAttribute("data-theme", theme);
-            try { localStorage.setItem(STORAGE_KEYS.THEME, theme); } catch (e) {}
-            const icon = document.getElementById("theme-icon");
-            const label = document.getElementById("theme-label");
-            if (theme === "light") {
-                if (icon) icon.className = "fa-solid fa-moon text-indigo-600 text-base";
-                if (label) label.textContent = "夜間模式";
-                if (syncMapLayer && currentMapLayerKey === "dark") setMapTileLayer("google_street");
-            } else {
-                if (icon) icon.className = "fa-solid fa-sun text-amber-400 text-base";
-                if (label) label.textContent = "強光模式";
-                if (syncMapLayer && currentMapLayerKey === "google_street") setMapTileLayer("dark");
-            }
-        }
-
-        function toggleTheme() {
-            const cur = document.documentElement.getAttribute("data-theme") || "dark";
-            const next = cur === "light" ? "dark" : "light";
-            applyTheme(next, true);
-            showToast(next === "light" ? "已切換為強光高對比模式" : "已切換為夜間戰術模式", "info");
-        }
-
-        // Version Anchor Drawer & Recall Logic
-        function getUserSavedAnchors() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEYS.USER_ANCHORS);
-                const arr = raw ? JSON.parse(raw) : [];
-                return Array.isArray(arr) ? arr : [];
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function toggleVersionAnchorDrawer(forceOpen) {
-            const drawer = document.getElementById("version-anchor-drawer");
-            if (!drawer) return;
-            const willOpen = typeof forceOpen === "boolean" ? forceOpen : drawer.classList.contains("hidden");
-            drawer.classList.toggle("hidden", !willOpen);
-            if (willOpen) renderVersionAnchorList();
-        }
-
-        function renderVersionAnchorList() {
-            const listEl = document.getElementById("version-anchor-list");
-            const summaryEl = document.getElementById("active-version-summary");
-            const badgeText = document.getElementById("version-badge-text");
-            if (!listEl) return;
-
-            if (badgeText) badgeText.textContent = activeVersionId;
-            if (summaryEl) {
-                const found = BUILTIN_VERSION_ANCHORS.find(v => v.id === activeVersionId);
-                summaryEl.textContent = found ? found.label : activeVersionId;
-            }
-
-            const userAnchors = getUserSavedAnchors();
-            let html = "";
-
-            if (userAnchors.length > 0) {
-                html += `<div class="text-[11px] font-black text-emerald-300 pt-1">📌 自訂現場快照錨點 (${userAnchors.length})</div>`;
-                html += userAnchors.map((a, idx) => `
-                    <div class="flex items-center justify-between gap-2 bg-slate-950/90 border border-emerald-500/50 rounded-xl p-2">
-                        <button onclick="recallUserAnchor(${idx})" class="flex-1 text-left min-w-0 cursor-pointer">
-                            <div class="text-xs font-black text-emerald-300 truncate">${escapeHtml(a.title)}</div>
-                            <div class="text-[10px] text-slate-400 truncate">${escapeHtml(a.subtitle)}</div>
-                        </button>
-                        <button onclick="deleteUserAnchor(${idx})" class="min-h-[36px] px-2.5 rounded-lg bg-slate-800 text-red-400 text-xs font-bold shrink-0 cursor-pointer" title="刪除錨點">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                    </div>
-                `).join("");
-            }
-
-            html += `<div class="text-[11px] font-black text-indigo-300 pt-1">⚓ 系統改版編號錨點</div>`;
-            html += BUILTIN_VERSION_ANCHORS.map(v => {
-                const isActive = v.id === activeVersionId;
-                return `
-                    <button onclick="recallVersionAnchor('${v.id}')" class="w-full text-left p-2.5 rounded-xl border-2 transition cursor-pointer ${isActive ? 'bg-indigo-950/70 border-amber-400' : 'bg-slate-950/80 border-slate-800 hover:border-indigo-500/60'}">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-black ${isActive ? 'text-amber-300' : 'text-white'}">${escapeHtml(v.label)}</span>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-black ${isActive ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">${isActive ? '使用中' : '喚回'}</span>
-                        </div>
-                        <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${escapeHtml(v.desc)}</p>
-                    </button>
-                `;
-            }).join("");
-
-            listEl.innerHTML = html;
-        }
-
-        function recallVersionAnchor(versionId) {
-            const target = BUILTIN_VERSION_ANCHORS.find(v => v.id === versionId);
-            if (!target) return;
-            activeVersionId = target.id;
-            searchEngineMode = target.searchMode || "inpage";
-            autoStreetSyncOnWindChange = Boolean(target.autoStreetSync);
-            updateAutoStreetToggleUI();
-            renderVersionAnchorList();
-            showToast(`已喚回版本錨點：${target.id}`, "success");
-        }
-
-        function saveCurrentStateAnchor() {
-            const windObj = WIND_8_DIRS.find(w => w.deg === windDirection) || { abbr: "SE", zh: "東南" };
-            const now = new Date();
-            const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-            const snapshot = {
-                title: `[${timeStr}] UN ${currentSubstance.un || "-"} ${currentSubstance.nameZh}`,
-                subtitle: `${spillLocation.label} | 吹向${windObj.zh}(${windDirection}°) | ${spillSize === "large" ? "大量" : "小量"}`,
-                substance: currentSubstance,
-                spillLocation: { ...spillLocation },
-                windDirection,
-                spillSize,
-                timeOfDay,
-                checklistState: [...checklistState]
-            };
-            const list = getUserSavedAnchors();
-            list.unshift(snapshot);
-            try { localStorage.setItem(STORAGE_KEYS.USER_ANCHORS, JSON.stringify(list.slice(0, 8))); } catch (e) {}
-            renderVersionAnchorList();
-            showToast("已將目前物質、座標與風向存成現場錨點！", "success");
-        }
-
-        function recallUserAnchor(idx) {
-            const list = getUserSavedAnchors();
-            const snap = list[idx];
-            if (!snap) return;
-            if (snap.substance) selectSubstance(snap.substance, false);
-            if (snap.spillLocation) {
-                setSpillCoordinates(snap.spillLocation.lat, snap.spillLocation.lng, snap.spillLocation.label, true);
-            }
-            if (typeof snap.windDirection === "number") updateWindDirection(snap.windDirection, true);
-            if (snap.spillSize) setSpillSize(snap.spillSize);
-            if (snap.timeOfDay) setTimeOfDay(snap.timeOfDay);
-            if (Array.isArray(snap.checklistState)) {
-                checklistState = snap.checklistState;
-                saveChecklistState();
-                renderChecklist();
-            }
-            toggleVersionAnchorDrawer(false);
-            showToast(`已喚回現場錨點：${snap.title}`, "success");
-        }
-
-        function deleteUserAnchor(idx) {
-            const list = getUserSavedAnchors();
-            list.splice(idx, 1);
-            try { localStorage.setItem(STORAGE_KEYS.USER_ANCHORS, JSON.stringify(list)); } catch (e) {}
-            renderVersionAnchorList();
-            showToast("已刪除該現場錨點", "info");
-        }
-
-        function switchTab(tabName) {
-            currentTab = tabName;
-            const panels = ["search", "guide", "tih", "checklist"];
-            panels.forEach(p => {
-                const panelEl = document.getElementById(`panel-${p}`);
-                const btnEl = document.getElementById(`tab-btn-${p}`);
-                if (panelEl) panelEl.classList.toggle("hidden", p !== tabName);
-                if (btnEl) btnEl.classList.toggle("bnav-active", p === tabName);
-            });
-
-            if (tabName === "tih") {
-                initMap();
-                setTimeout(() => {
-                    if (map) {
-                        map.invalidateSize();
-                        updateMapOverlays(true);
-                    }
-                    if (!gpsAutoRequested) {
-                        gpsAutoRequested = true;
-                        locateUserGPS(true);
-                    }
-                }, 120);
-            }
-        }
-
-        function detectAutoDayNight() {
-            const hour = new Date().getHours();
-            timeOfDay = (hour >= 6 && hour < 18) ? "day" : "night";
-            updateDayNightUI();
-        }
-
-        function updateDayNightUI() {
-            const badge = document.getElementById("auto-time-badge");
-            if (badge) {
-                if (timeOfDay === "day") {
-                    badge.innerHTML = `<i class="fa-solid fa-sun"></i> 目前：白天`;
-                    badge.className = "px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/50 text-[11px] font-black";
-                } else {
-                    badge.innerHTML = `<i class="fa-solid fa-moon"></i> 目前：夜間`;
-                    badge.className = "px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/50 text-[11px] font-black";
-                }
-            }
-
-            const btnDay = document.getElementById("btn-time-day");
-            const btnNight = document.getElementById("btn-time-night");
-            if (btnDay && btnNight) {
-                if (timeOfDay === "day") {
-                    btnDay.className = "touch-target px-3 rounded-xl text-xs font-black border-2 bg-amber-400 text-slate-950 border-amber-300 cursor-pointer";
-                    btnNight.className = "touch-target px-3 rounded-xl text-xs font-black border-2 bg-slate-800 text-slate-300 border-slate-700 cursor-pointer";
-                } else {
-                    btnDay.className = "touch-target px-3 rounded-xl text-xs font-black border-2 bg-slate-800 text-slate-300 border-slate-700 cursor-pointer";
-                    btnNight.className = "touch-target px-3 rounded-xl text-xs font-black border-2 bg-sky-500 text-white keep-white border-sky-300 cursor-pointer";
-                }
-            }
-        }
-
-        function setTimeOfDay(mode) {
-            timeOfDay = mode === "night" ? "night" : "day";
-            updateDayNightUI();
-            renderLifeSavingCard();
-            updateMapOverlays(false);
-            updateShareText();
-            generateIncidentReport();
-            if (autoStreetSyncOnWindChange && cachedStreetScanData) {
-                recomputeCachedStreetsForCurrentZone();
-            }
-        }
-
-        function setSpillSize(size) {
-            spillSize = size === "large" ? "large" : "small";
-            const pairs = [
-                ["card-btn-small", "card-btn-large", "min-h-[40px] px-3 rounded-lg text-xs font-black border-2 cursor-pointer"],
-                ["btn-spill-small", "btn-spill-large", "touch-target px-3 rounded-xl text-xs font-black border-2 cursor-pointer"]
-            ];
-            pairs.forEach(([sId, lId, base]) => {
-                const sEl = document.getElementById(sId);
-                const lEl = document.getElementById(lId);
-                if (!sEl || !lEl) return;
-                if (spillSize === "small") {
-                    sEl.className = `${base} bg-orange-600 text-white keep-white border-orange-400`;
-                    lEl.className = `${base} bg-slate-800 text-slate-300 border-slate-700`;
-                } else {
-                    sEl.className = `${base} bg-slate-800 text-slate-300 border-slate-700`;
-                    lEl.className = `${base} bg-orange-600 text-white keep-white border-orange-400`;
-                }
-            });
-
-            renderLifeSavingCard();
-            updateMapOverlays(true);
-            updateShareText();
-            generateIncidentReport();
-            if (autoStreetSyncOnWindChange && cachedStreetScanData) {
-                recomputeCachedStreetsForCurrentZone();
-            }
-        }
-
-        // =========================================================================
-        // 5. JSON PARSER & API KEY HELPERS
-        // =========================================================================
-        function extractJsonFromText(text) {
-            if (!text) return null;
-            const fenceRe = new RegExp("\\x60{3}(?:json)?\\s*([\\s\\S]*?)\\x60{3}", "i");
-            const fenced = text.match(fenceRe);
-            const raw = fenced ? fenced[1] : text;
-            const firstBrace = raw.indexOf("{");
-            const lastBrace = raw.lastIndexOf("}");
-            if (firstBrace === -1 || lastBrace === -1) return null;
-            const slice = raw.slice(firstBrace, lastBrace + 1);
-            try {
-                return JSON.parse(slice);
-            } catch (e) {
-                try {
-                    const cleaned = slice.replace(/,\s*([}\]])/g, "$1");
-                    return JSON.parse(cleaned);
-                } catch (e2) {
-                    return null;
-                }
-            }
-        }
-
-        function parseDistanceToMeters(val) {
-            if (val === null || val === undefined || val === "") return null;
-            if (typeof val === "number") return isNaN(val) || val <= 0 ? null : Math.round(val);
-            const s = String(val).trim().toLowerCase();
-            if (!s || /null|n\/a|none|無|查官方|請查/.test(s)) return null;
-            const numMatch = s.match(/(\d+(?:\.\d+)?)/);
-            if (!numMatch) return null;
-            const num = parseFloat(numMatch[1]);
-            if (isNaN(num) || num <= 0) return null;
-            if (/km|公里/.test(s)) return Math.round(num * 1000);
-            if (/mi|mile|英里/.test(s)) return Math.round(num * 1609.34);
-            if (/ft|feet|英尺/.test(s)) return Math.round(num * 0.3048);
-            return Math.round(num);
-        }
-
-        function normalizeSubstancePayload(raw, fallbackQuery = "") {
-            if (!raw || typeof raw !== "object") return null;
-            const cleanUn = String(raw.un || "").replace(/\D/g, "").slice(0, 4);
-            const cleanGuide = String(raw.guide || "").trim().toUpperCase().replace(/^GUIDE\s*/i, "");
-            const small = raw.tih?.small || {};
-            const large = raw.tih?.large || {};
-            return {
-                un: cleanUn || (fallbackQuery.match(/\b\d{4}\b/)?.[0] || ""),
-                cas: String(raw.cas || "").trim(),
-                nameZh: String(raw.nameZh || raw.nameEn || fallbackQuery || "未命名物質").trim(),
-                nameEn: String(raw.nameEn || "").trim(),
-                aliases: Array.isArray(raw.aliases) ? raw.aliases : [],
-                hazardClass: String(raw.hazardClass || "").trim(),
-                guide: cleanGuide || "111",
-                isTIH: Boolean(raw.isTIH),
-                distSource: String(raw.distSource || (raw.isTIH ? "ERG 2024 Table 1（線上檢索）" : "ERG 2024（線上檢索）")),
-                tih: {
-                    small: {
-                        iid: parseDistanceToMeters(small.iid),
-                        day: parseDistanceToMeters(small.day),
-                        night: parseDistanceToMeters(small.night)
-                    },
-                    large: {
-                        iid: parseDistanceToMeters(large.iid),
-                        day: parseDistanceToMeters(large.day),
-                        night: parseDistanceToMeters(large.night)
-                    }
-                },
-                ppeShort: String(raw.ppeShort || "正壓式 SCBA 與適當等級化學防護衣"),
-                prohibitions: Array.isArray(raw.prohibitions) && raw.prohibitions.length > 0
-                    ? raw.prohibitions.slice(0, 3).map(String)
-                    : ["禁止未穿戴適當 PPE 進入洩漏熱區", "禁止在確認禁水性前盲目噴水", "禁止人員停留於下風或低窪處"],
-                ghs: Array.isArray(raw.ghs) ? raw.ghs.map(String).filter(Boolean) : [],
-                sds: {
-                    appearance: String(raw.sds?.appearance || "請查官方 SDS"),
-                    vaporDensity: String(raw.sds?.vaporDensity || "請查官方 SDS"),
-                    idlh: String(raw.sds?.idlh || "請查官方 SDS"),
-                    boiling: String(raw.sds?.boiling || "請查官方 SDS"),
-                    hazards: String(raw.sds?.hazards || "請查官方 SDS 第 2 節。"),
-                    firstAid: String(raw.sds?.firstAid || "請查官方 SDS 第 4 節。"),
-                    fire: String(raw.sds?.fire || "請查官方 SDS 第 5 節。"),
-                    ppe: String(raw.sds?.ppe || "請查官方 SDS 第 6 & 8 節。")
-                },
-                isGoogleGrounded: true
-            };
-        }
-
-        function getGeminiApiKey() {
-            try { return (localStorage.getItem(STORAGE_KEYS.API_KEY) || "").trim(); } catch (e) { return ""; }
-        }
-
-        function updateApiKeyStatusUI() {
-            const key = getGeminiApiKey();
-            const badge = document.getElementById("api-key-status-badge");
-            const input = document.getElementById("gemini-api-key-input");
-            if (badge) {
-                badge.textContent = key ? "已設定本機金鑰" : "使用環境預設";
-                badge.className = key
-                    ? "text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-600/30 text-emerald-300 border border-emerald-500/50"
-                    : "text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400";
-            }
-            if (input && key && !input.value) input.value = key;
-        }
-
-        function saveGeminiApiKey() {
-            const input = document.getElementById("gemini-api-key-input");
-            const val = String(input?.value || "").trim();
-            if (!val) {
-                showToast("請輸入有效的 Gemini API Key", "warning");
-                return;
-            }
-            try { localStorage.setItem(STORAGE_KEYS.API_KEY, val); } catch (e) {}
-            updateApiKeyStatusUI();
-            showToast("已儲存 Gemini API Key！", "success");
-        }
-
-        function clearGeminiApiKey() {
-            try { localStorage.removeItem(STORAGE_KEYS.API_KEY); } catch (e) {}
-            const input = document.getElementById("gemini-api-key-input");
-            if (input) input.value = "";
-            updateApiKeyStatusUI();
-            showToast("已清除本機 API Key", "info");
-        }
-
-        function showGoogleFallbackBanner(query, reasonText) {
-            lastGoogleSearchQuery = query;
-            const banner = document.getElementById("google-fallback-banner");
-            const titleEl = document.getElementById("google-fallback-title");
-            const descEl = document.getElementById("google-fallback-desc");
-            const ergLink = document.getElementById("fallback-link-erg");
-            const sdsLink = document.getElementById("fallback-link-sds");
-            if (!banner) return;
-
-            if (titleEl) titleEl.textContent = `「${query}」API 檢索未完成`;
-            if (descEl) descEl.textContent = reasonText || "可直接點擊下方連結用 Google 引擎查證。";
-            if (ergLink) ergLink.href = `https://www.google.com/search?q=${encodeURIComponent(`"ERG 2024" "${query}" guide isolation distance`)}`;
-            if (sdsLink) sdsLink.href = `https://www.google.com/search?q=${encodeURIComponent(`"${query}" SDS 安全資料表 繁體中文`)}`;
-            banner.classList.remove("hidden");
-        }
-
-        function retryLastGoogleSearch() {
-            if (lastGoogleSearchQuery) fetchGoogleGroundedData(lastGoogleSearchQuery);
-        }
-
-        // =========================================================================
-        // 6. HOME QUICK GRID, RECENT SEARCHES & INSTANT UN / FUZZY SEARCH
-        // =========================================================================
-        function isPolymerizationHazard(sub) {
-            if (!sub) return false;
-            const g = String(sub.guide || "").trim().toUpperCase();
-            if (g.endsWith("P")) return true;
-            if (sub.hasPolymerization) return true;
-            const combined = `${sub.nameZh || ""} ${sub.nameEn || ""} ${sub.sds?.hazards || ""} ${sub.sds?.fire || ""}`;
-            return /聚合反應|自聚合|聚合爆炸|polymerization/i.test(combined);
-        }
-
-        function renderQuickGrid() {
-            const grid = document.getElementById("quick-grid");
-            if (!grid) return;
-            grid.innerHTML = BUILTIN_SUBSTANCES.map(sub => {
-                const isSelected = currentSubstance && currentSubstance.un === sub.un;
-                const hasPoly = isPolymerizationHazard(sub);
-                const borderCls = isSelected
-                    ? "border-orange-500 ring-2 ring-orange-500/40 bg-slate-800"
-                    : hasPoly
-                        ? "border-fuchsia-500/80 bg-slate-900 hover:border-fuchsia-400"
-                        : "border-slate-700 bg-slate-900 hover:border-slate-500";
-                return `
-                    <button onclick="selectSubstanceByUN('${sub.un}')" class="min-h-[62px] p-2.5 rounded-xl border-2 text-left flex flex-col justify-between transition active:scale-95 cursor-pointer ${borderCls}">
-                        <div class="flex items-center justify-between gap-1 w-full">
-                            <span class="font-mono font-black text-xs px-1.5 py-0.5 rounded bg-amber-400 text-slate-950">UN ${escapeHtml(sub.un)}</span>
-                            <div class="flex items-center gap-1">
-                                ${hasPoly ? `<span class="px-1.5 py-0.5 rounded bg-fuchsia-600 text-white keep-white text-[10px] font-black">⚡P聚合</span>` : ""}
-                                ${sub.isTIH ? `<span class="px-1.5 py-0.5 rounded bg-red-600 text-white keep-white text-[10px] font-black">TIH</span>` : `<span class="px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 text-[10px] font-bold">G${escapeHtml(sub.guide)}</span>`}
-                            </div>
-                        </div>
-                        <div class="font-black text-sm text-white truncate mt-1 w-full">${escapeHtml(sub.nameZh)}</div>
-                    </button>
-                `;
-            }).join("");
-        }
-
-        function toggleQuickGrid(showGrid) {
-            const box = document.getElementById("home-quick-access");
-            const backBtn = document.getElementById("toggle-result-btn");
-            if (!box) return;
-            box.classList.toggle("hidden", !showGrid);
-            if (backBtn) backBtn.classList.toggle("hidden", !showGrid);
-        }
-
-        function getRecentSearches() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEYS.RECENT);
-                const parsed = raw ? JSON.parse(raw) : [];
-                return Array.isArray(parsed) ? parsed.slice(0, 5) : [];
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function saveRecentSearch(sub) {
-            if (!sub || !sub.nameZh) return;
-            const list = getRecentSearches().filter(item => !(item.un === sub.un && item.nameZh === sub.nameZh));
-            list.unshift({
-                un: sub.un || "",
-                nameZh: sub.nameZh,
-                isTIH: Boolean(sub.isTIH),
-                guide: sub.guide || "",
-                hasPoly: isPolymerizationHazard(sub)
-            });
-            try {
-                localStorage.setItem(STORAGE_KEYS.RECENT, JSON.stringify(list.slice(0, 5)));
-            } catch (e) {}
-            renderRecentSearches();
-        }
-
-        function clearRecentSearches() {
-            try { localStorage.removeItem(STORAGE_KEYS.RECENT); } catch (e) {}
-            renderRecentSearches();
-            showToast("已清除最近查詢紀錄", "info");
-        }
-
-        function renderRecentSearches() {
-            const list = getRecentSearches();
-            const box = document.getElementById("recent-searches-box");
-            const chips = document.getElementById("recent-chips");
-            if (!box || !chips) return;
-            if (list.length === 0) {
-                box.classList.add("hidden");
-                return;
-            }
-            box.classList.remove("hidden");
-            chips.innerHTML = list.map(item => `
-                <button onclick="quickSelectRecent('${escapeHtml(item.un)}', '${escapeHtml(item.nameZh)}')" class="min-h-[48px] px-3 py-2 rounded-xl bg-slate-900 border-2 ${item.hasPoly ? 'border-fuchsia-500/80' : 'border-slate-700'} hover:border-orange-500 text-xs font-extrabold text-white flex items-center gap-1.5 cursor-pointer active:scale-95">
-                    ${item.un ? `<span class="font-mono text-amber-400">${escapeHtml(item.un)}</span>` : ""}
-                    <span>${escapeHtml(item.nameZh)}</span>
-                    ${item.hasPoly ? `<span class="px-1.5 py-0.2 rounded bg-fuchsia-600 text-white keep-white text-[10px] font-black">P</span>` : ""}
-                    ${item.isTIH ? `<span class="px-1.5 py-0.2 rounded bg-red-600 text-white keep-white text-[10px] font-black">TIH</span>` : ""}
-                </button>
-            `).join("");
-        }
-
-        function quickSelectRecent(un, nameZh) {
-            if (un) {
-                const found = BUILTIN_SUBSTANCES.find(s => s.un === un) || ERG2024_EXTENDED_INDEX.find(s => s.un === un);
-                if (found) {
-                    selectSubstance(found, false);
-                    toggleQuickGrid(false);
-                    return;
-                }
-            }
-            const input = document.getElementById("hazmat-search-input");
-            if (input) input.value = nameZh;
-            handleSearchSubmit(false);
-        }
-
-        function selectSubstanceByUN(un) {
-            const found = BUILTIN_SUBSTANCES.find(s => s.un === String(un)) || ERG2024_EXTENDED_INDEX.find(s => s.un === String(un));
-            if (found) {
-                selectSubstance(found, true);
-                toggleQuickGrid(false);
-                const sug = document.getElementById("search-suggestions");
-                if (sug) sug.classList.add("hidden");
-            }
-        }
-
-        function toggleKeyboardInputMode() {
-            const input = document.getElementById("hazmat-search-input");
-            const lbl = document.getElementById("kbd-mode-label");
-            if (!input || !lbl) return;
-            const cur = input.getAttribute("inputmode");
-            if (cur === "numeric") {
-                input.setAttribute("inputmode", "search");
-                lbl.textContent = "中英";
-                showToast("已切換為中英文文字鍵盤", "info");
-            } else {
-                input.setAttribute("inputmode", "numeric");
-                lbl.textContent = "123";
-                showToast("已切換為純數字 UN 鍵盤", "info");
-            }
-            input.focus();
-        }
-
-        function clearSearchInput() {
-            const input = document.getElementById("hazmat-search-input");
-            const clearBtn = document.getElementById("search-clear-btn");
-            const sug = document.getElementById("search-suggestions");
-            if (input) {
-                input.value = "";
-                input.setAttribute("inputmode", "search");
-                input.focus();
-            }
-            if (clearBtn) clearBtn.classList.add("hidden");
-            if (sug) sug.classList.add("hidden");
-            toggleQuickGrid(true);
-        }
-
-        function handleSearchInput(val) {
-            const trimmed = String(val || "").trim();
-            const input = document.getElementById("hazmat-search-input");
-            const clearBtn = document.getElementById("search-clear-btn");
-            const sugBox = document.getElementById("search-suggestions");
-            const lbl = document.getElementById("kbd-mode-label");
-
-            if (clearBtn) clearBtn.classList.toggle("hidden", trimmed.length === 0);
-
-            if (/^\d+$/.test(trimmed)) {
-                if (input && input.getAttribute("inputmode") !== "numeric") {
-                    input.setAttribute("inputmode", "numeric");
-                }
-                if (lbl) lbl.textContent = "123";
-
-                if (trimmed.length === 4) {
-                    const exactBuiltIn = BUILTIN_SUBSTANCES.find(s => s.un === trimmed) || ERG2024_EXTENDED_INDEX.find(s => s.un === trimmed);
-                    if (exactBuiltIn) {
-                        selectSubstance(exactBuiltIn, true);
-                        toggleQuickGrid(false);
-                        if (sugBox) sugBox.classList.add("hidden");
-                        showToast(`已秒查 UN ${trimmed} ${exactBuiltIn.nameZh}`, "success");
-                        return;
-                    } else {
-                        if (sugBox) sugBox.classList.add("hidden");
-                        handleSearchSubmit(false);
-                        return;
-                    }
-                }
-            } else if (trimmed.length > 0) {
-                if (input && input.getAttribute("inputmode") === "numeric") {
-                    input.setAttribute("inputmode", "search");
-                }
-                if (lbl) lbl.textContent = "中英";
-            }
-
-            if (!trimmed) {
-                if (sugBox) sugBox.classList.add("hidden");
-                return;
-            }
-
-            const qLower = trimmed.toLowerCase();
-            const allLocal = [...BUILTIN_SUBSTANCES, ...ERG2024_EXTENDED_INDEX];
-            const seenUn = new Set();
-            const matches = [];
-            for (const s of allLocal) {
-                const key = s.un + "_" + s.nameZh;
-                if (seenUn.has(key)) continue;
-                const hit = s.un.includes(qLower) ||
-                    s.nameZh.toLowerCase().includes(qLower) ||
-                    s.nameEn.toLowerCase().includes(qLower) ||
-                    s.cas.toLowerCase().includes(qLower) ||
-                    (s.aliases && s.aliases.some(a => a.toLowerCase().includes(qLower)));
-                if (hit) {
-                    seenUn.add(key);
-                    matches.push(s);
-                }
-            }
-
-            if (!sugBox) return;
-            let html = matches.slice(0, 8).map(s => {
-                const hasPoly = isPolymerizationHazard(s);
-                return `
-                <button onclick="selectSubstanceByUN('${s.un}')" class="w-full min-h-[52px] px-4 py-2.5 border-b border-slate-800 hover:bg-slate-800 flex items-center justify-between gap-2 text-left cursor-pointer">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <span class="font-mono font-black text-xs px-1.5 py-0.5 rounded bg-amber-400 text-slate-950">UN ${escapeHtml(s.un)}</span>
-                            <span class="font-black text-sm text-white truncate">${escapeHtml(s.nameZh)}</span>
-                        </div>
-                        <div class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(s.nameEn)} ・ CAS ${escapeHtml(s.cas)}</div>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        ${hasPoly ? `<span class="px-2 py-0.5 rounded bg-fuchsia-600 text-white keep-white text-[10px] font-black">⚡P聚合</span>` : ""}
-                        ${s.isTIH ? `<span class="px-2 py-0.5 rounded bg-red-600 text-white keep-white text-[10px] font-black">TIH</span>` : `<span class="px-2 py-0.5 rounded bg-slate-700 text-slate-200 text-[10px] font-bold">G${escapeHtml(s.guide)}</span>`}
-                    </div>
-                </button>
-            `;}).join("");
-
-            html += `
-                <button onclick="handleSearchSubmit(true)" class="w-full min-h-[52px] px-4 py-3 bg-indigo-950/80 hover:bg-indigo-900 flex items-center justify-between gap-2 text-left cursor-pointer">
-                    <span class="text-xs sm:text-sm font-black text-indigo-200">
-                        <i class="fa-solid fa-magnifying-glass mr-1.5 text-sky-400"></i>頁內聯動檢索並匯入「${escapeHtml(trimmed)}」（不轉跳）
-                    </span>
-                    <i class="fa-solid fa-arrow-right text-indigo-300"></i>
-                </button>
-            `;
-            sugBox.innerHTML = html;
-            sugBox.classList.remove("hidden");
-        }
-
-        function buildGoogleSearchUrls(query) {
-            const q = String(query || "").trim();
-            return {
-                allUrl: `https://www.google.com/search?hl=zh-TW&q=${encodeURIComponent(`"${q}" ERG 2024 SDS 危害物質`)}`,
-                ergUrl: `https://www.google.com/search?hl=zh-TW&q=${encodeURIComponent(`"ERG 2024" "${q}" guide isolation distance`)}`,
-                sdsUrl: `https://www.google.com/search?hl=zh-TW&q=${encodeURIComponent(`"${q}" SDS 安全資料表 繁體中文`)}`,
-                chemUrl: `https://www.google.com/search?hl=zh-TW&q=${encodeURIComponent(`"${q}" 環境部化學物質管理署 GHS 安全資料表`)}`
-            };
-        }
-
-        function showDirectGoogleSearchPanel(query, customTitle, customDesc, badges = []) {
-            const panel = document.getElementById("google-direct-panel");
-            const titleEl = document.getElementById("google-direct-title");
-            const descEl = document.getElementById("google-direct-desc");
-            const badgesEl = document.getElementById("inpage-import-badges");
-            const linkAll = document.getElementById("direct-link-all");
-            const linkErg = document.getElementById("direct-link-erg");
-            const linkSds = document.getElementById("direct-link-sds");
-            const linkChem = document.getElementById("direct-link-chem");
-            if (!panel) return;
-
-            const urls = buildGoogleSearchUrls(query);
-            if (titleEl) titleEl.textContent = customTitle || `已於頁內聯動匯入「${query}」（不轉跳頁面）`;
-            if (descEl) descEl.textContent = customDesc || "已將查得的物質資料自動匯入下方保命卡、應變原則與封鎖地圖；如需延伸核對可點選下方 Google 參考連結：";
-            if (badgesEl) {
-                badgesEl.innerHTML = badges.map(b => `<span class="px-2 py-0.5 rounded-md bg-slate-900 border border-sky-500/50 text-sky-200 text-[11px] font-bold">${escapeHtml(b)}</span>`).join("");
-            }
-            if (linkAll) linkAll.href = urls.allUrl;
-            if (linkErg) linkErg.href = urls.ergUrl;
-            if (linkSds) linkSds.href = urls.sdsUrl;
-            if (linkChem) linkChem.href = urls.chemUrl;
-            panel.classList.remove("hidden");
-        }
-
-        function openGoogleSearchDirectly(query) {
-            const q = String(query || "").trim();
-            if (!q) return;
-            lastGoogleSearchQuery = q;
-            const urls = buildGoogleSearchUrls(q);
-            showDirectGoogleSearchPanel(
-                q,
-                `Google 搜尋引擎檢索：「${q}」`,
-                "已為您啟動 Google 搜尋引擎查詢 ERG 2024 與繁體中文 SDS（免 Gemini API Key）；若瀏覽器未自動切換分頁，請直接點擊下方按鈕：",
-                ["v2.2 直接開啟 Google 分頁模式"]
-            );
-            try {
-                window.open(urls.allUrl, "_blank", "noopener,noreferrer");
-            } catch (e) {}
-            showToast(`已透過 Google 搜尋引擎檢索「${q}」`, "success");
-        }
-
-        // Convert simplified Chinese terms from Wikipedia/external sources into Traditional Chinese
-        function toTraditionalTaiwanTerms(str) {
-            if (!str) return "";
-            const map = [
-                ["氯乙烯", "氯乙烯"], ["丙烯腈", "丙烯腈"], ["丙烯醛", "丙烯醛"],
-                ["环氧乙烷", "環氧乙烷"], ["氢氟酸", "氫氟酸"], ["过氧化氢", "過氧化氫"],
-                ["苯乙烯", "苯乙烯"], ["氢氧化钠", "氫氧化鈉"], ["氯化氢", "氯化氫"],
-                ["二氧化硫", "二氧化硫"], ["氰化氢", "氰化氫"], ["硫酸", "硫酸"],
-                ["液化石油气", "液化石油氣"], ["二氧化碳", "二氧化碳"], ["氢气", "氫氣"],
-                ["氧气", "氧氣"], ["氮气", "氮氣"], ["甲苯", "甲苯"], ["甲醇", "甲醇"],
-                ["丙酮", "丙酮"], ["二甲苯", "二甲苯"], ["氰化钠", "氰化鈉"],
-                ["无色", "無色"], ["刺激性", "刺激性"], ["气味", "氣味"], ["液体", "液體"],
-                ["气体", "氣體"], ["易燃", "易燃"], ["剧毒", "劇毒"], ["腐蚀性", "腐蝕性"],
-                ["有机化合物", "有機化合物"], ["化学式", "化學式"], ["沸点", "沸點"],
-                ["熔点", "熔點"], ["密度", "密度"], ["溶解性", "溶解性"], ["灭火", "滅火"],
-                ["急救", "急救"], ["防护", "防護"], ["泄漏", "洩漏"], ["爆炸", "爆炸"]
-            ];
-            let out = String(str);
-            for (const [s, t] of map) {
-                out = out.split(s).join(t);
-            }
-            return out;
-        }
-
-        function matchExtendedIndex(q) {
-            const qClean = String(q || "").trim();
-            const qLower = qClean.toLowerCase();
-            const unMatch = qClean.match(/\b(\d{4})\b/);
-            const casMatch = qClean.match(/\b(\d{2,7}-\d{2}-\d)\b/);
-
-            const pool = [...BUILTIN_SUBSTANCES, ...ERG2024_EXTENDED_INDEX];
-            if (unMatch) {
-                const byUn = pool.find(s => s.un === unMatch[1]);
-                if (byUn) return byUn;
-            }
-            if (casMatch) {
-                const byCas = pool.find(s => s.cas === casMatch[1]);
-                if (byCas) return byCas;
-            }
-            const exact = pool.find(s =>
-                s.nameZh.toLowerCase() === qLower ||
-                s.nameEn.toLowerCase() === qLower ||
-                (s.aliases && s.aliases.some(a => a.toLowerCase() === qLower))
-            );
-            if (exact) return exact;
-
-            return pool.find(s =>
-                s.nameZh.toLowerCase().includes(qLower) ||
-                s.nameEn.toLowerCase().includes(qLower) ||
-                (s.aliases && s.aliases.some(a => a.toLowerCase().includes(qLower)))
-            ) || null;
-        }
-
-        async function queryZhWikipediaSummary(term) {
-            const clean = String(term || "").trim();
-            if (!clean) return null;
-            try {
-                const searchUrl = `https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(clean)}&srlimit=1&format=json&origin=*`;
-                const sRes = await fetch(searchUrl);
-                if (!sRes.ok) return null;
-                const sData = await sRes.json();
-                const hitTitle = sData?.query?.search?.[0]?.title;
-                if (!hitTitle) return null;
-
-                const sumUrl = `https://zh.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hitTitle)}`;
-                const sumRes = await fetch(sumUrl);
-                if (!sumRes.ok) return null;
-                const sumData = await sumRes.json();
-                const extract = toTraditionalTaiwanTerms(sumData?.extract || "");
-                const titleZh = toTraditionalTaiwanTerms(sumData?.title || hitTitle);
-                const casFromWiki = extract.match(/\b(\d{2,7}-\d{2}-\d)\b/)?.[1] || "";
-                return { titleZh, extract, casFromWiki, pageUrl: sumData?.content_urls?.desktop?.page || "" };
-            } catch (e) {
-                return null;
-            }
-        }
-
-        async function queryPubChemPublicData(term) {
-            const clean = String(term || "").trim();
-            if (!clean) return null;
-            try {
-                const propUrl = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(clean)}/property/Title,MolecularFormula,MolecularWeight,IUPACName/JSON`;
-                const res = await fetch(propUrl);
-                if (!res.ok) return null;
-                const data = await res.json();
-                const prop = data?.PropertyTable?.Properties?.[0];
-                if (!prop || !prop.CID) return null;
-
-                let casNo = "";
-                try {
-                    const synRes = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${prop.CID}/synonyms/JSON`);
-                    if (synRes.ok) {
-                        const synData = await synRes.json();
-                        const syns = synData?.InformationList?.Information?.[0]?.Synonym || [];
-                        casNo = syns.find(x => /^\d{2,7}-\d{2}-\d$/.test(x)) || "";
-                    }
-                } catch (e) {}
-
-                return {
-                    cid: prop.CID,
-                    titleEn: prop.Title || clean,
-                    formula: prop.MolecularFormula || "",
-                    mw: prop.MolecularWeight || "",
-                    casNo
-                };
-            } catch (e) {
-                return null;
-            }
-        }
-
-        // In-Page Substance Lookup & Auto-Import (NO page redirect, NO Gemini API Key required)
-        async function fetchInPageSubstanceData(query) {
-            const q = String(query || "").trim();
-            if (!q) return;
-            lastGoogleSearchQuery = q;
-
-            const loadingBanner = document.getElementById("search-loading-banner");
-            if (loadingBanner) loadingBanner.classList.remove("hidden");
-
-            const badges = ["頁內聯動匯入（不轉跳）"];
-            let matchedIndex = matchExtendedIndex(q);
-
-            const searchTermForWiki = matchedIndex ? matchedIndex.nameZh : q;
-            const searchTermForPubChem = matchedIndex ? (matchedIndex.nameEn || matchedIndex.cas || q) : (matchedIndex?.cas || q);
-
-            const [wikiRes, pubchemRes] = await Promise.all([
-                navigator.onLine ? queryZhWikipediaSummary(searchTermForWiki) : Promise.resolve(null),
-                navigator.onLine ? queryPubChemPublicData(searchTermForPubChem) : Promise.resolve(null)
-            ]);
-
-            if (wikiRes) badges.push("繁中維基百科");
-            if (pubchemRes) badges.push(`PubChem CID:${pubchemRes.cid}`);
-
-            if (!matchedIndex && pubchemRes?.casNo) {
-                matchedIndex = matchExtendedIndex(pubchemRes.casNo);
-            }
-
-            let importedSub = null;
-            if (matchedIndex) {
-                badges.unshift(`ERG 2024 索引 UN ${matchedIndex.un}`);
-                const wikiNote = wikiRes?.extract ? `【物化與危害補充】${wikiRes.extract}` : "";
-                const formulaNote = pubchemRes?.formula ? `分子式：${pubchemRes.formula}${pubchemRes.mw ? `，分子量：${pubchemRes.mw}` : ""}` : "";
-                importedSub = {
-                    ...matchedIndex,
-                    cas: matchedIndex.cas || pubchemRes?.casNo || wikiRes?.casFromWiki || "請查官方 SDS",
-                    nameEn: matchedIndex.nameEn || pubchemRes?.titleEn || "",
-                    sds: {
-                        appearance: matchedIndex.sds?.appearance || (formulaNote || "請查官方 SDS"),
-                        vaporDensity: matchedIndex.sds?.vaporDensity || "請查官方 SDS",
-                        idlh: matchedIndex.sds?.idlh || "請查官方 SDS",
-                        boiling: matchedIndex.sds?.boiling || "請查官方 SDS",
-                        hazards: matchedIndex.sds?.hazards || wikiNote || "請查官方 SDS 第 2 節，並嚴格遵照上方 ERG 2024 指南與隔離距離。",
-                        firstAid: matchedIndex.sds?.firstAid || "立即將傷患移至上風新鮮空氣處，脫除受污染衣物並以大量清水沖洗至少 20 分鐘，儘速送醫。",
-                        fire: matchedIndex.sds?.fire || `依 ERG 2024 GUIDE ${matchedIndex.guide} 滅火原則處置；未確認是否禁水前切勿盲目噴水。`,
-                        ppe: matchedIndex.sds?.ppe || `${matchedIndex.ppeShort}；並依現場氣體偵測濃度調整防護等級。`
-                    },
-                    isGoogleGrounded: true
-                };
-            } else if (wikiRes || pubchemRes) {
-                const unDigits = q.match(/\b(\d{4})\b/)?.[1] || "";
-                const casFound = pubchemRes?.casNo || wikiRes?.casFromWiki || (q.match(/\b(\d{2,7}-\d{2}-\d)\b/)?.[1] || "");
-                const nameZh = wikiRes?.titleZh || q;
-                const nameEn = pubchemRes?.titleEn || (/^[A-Za-z0-9\s\-(),]+$/.test(q) ? q : "");
-                const extract = wikiRes?.extract || "";
-                const isFlammable = /易燃|可燃|flammable/i.test(extract);
-                const isCorrosive = /腐蝕|強酸|強鹼|corrosive/i.test(extract);
-                const isToxic = /劇毒|毒性|有毒|toxic/i.test(extract);
-                const guessedGuide = isCorrosive ? "154" : isFlammable ? "128" : isToxic ? "151" : "111";
-
-                importedSub = {
-                    un: unDigits,
-                    cas: casFound || "請查官方 SDS",
-                    nameZh,
-                    nameEn,
-                    aliases: [],
-                    hazardClass: isCorrosive ? "8" : isFlammable ? "3" : isToxic ? "6.1" : "未明示",
-                    guide: guessedGuide,
-                    isTIH: false,
-                    distSource: "未列於內建 Table 1（距離請查官方 ERG 2024）",
-                    tih: {
-                        small: { iid: null, day: null, night: null },
-                        large: { iid: null, day: null, night: null }
-                    },
-                    ppeShort: "正壓式 SCBA ＋ 適當等級化學防護衣（未明示前採最高防護）",
-                    prohibitions: [
-                        "未核對官方 ERG 2024 前禁止盲目接近或觸碰洩漏物",
-                        "未確認禁水性前禁止直接向物質噴水",
-                        "禁止人員停留於下風處或低窪地帶"
-                    ],
-                    ghs: [
-                        isToxic ? "毒性危害(請核對SDS)" : null,
-                        isFlammable ? "易燃危害(請核對SDS)" : null,
-                        isCorrosive ? "腐蝕危害(請核對SDS)" : null
-                    ].filter(Boolean),
-                    sds: {
-                        appearance: pubchemRes?.formula ? `分子式 ${pubchemRes.formula}${pubchemRes.mw ? ` (MW ${pubchemRes.mw})` : ""}` : "請查官方 SDS",
-                        vaporDensity: "請查官方 SDS",
-                        idlh: "請查官方 SDS",
-                        boiling: "請查官方 SDS",
-                        hazards: extract || `已從公開資料庫辨識「${nameZh}」，詳細毒性與危害請核對官方 SDS 第 2 節。`,
-                        firstAid: "立即移至新鮮空氣處，脫除受污染衣物並以大量清水沖洗至少 20 分鐘，儘速送醫。",
-                        fire: "請依官方 ERG 2024 指南與 SDS 第 5 節選用滅火劑，遠距離冷卻受熱容器。",
-                        ppe: "穿戴正壓式 SCBA 與防滲透化學防護衣，現場持續偵測氣體濃度。"
-                    },
-                    isGoogleGrounded: true
-                };
-            }
-
-            if (loadingBanner) loadingBanner.classList.add("hidden");
-
-            if (importedSub) {
-                selectSubstance(importedSub, true);
-                toggleQuickGrid(false);
-                showDirectGoogleSearchPanel(
-                    q,
-                    `已於頁內聯動匯入：${importedSub.un ? "UN " + importedSub.un + " " : ""}${importedSub.nameZh}`,
-                    "已將查詢到的物質自動匯入下方保命卡、應變原則與封鎖地圖（未轉跳頁面）；如需進一步人工核對可選用下方 Google 參考連結：",
-                    badges
-                );
-                showToast(`已聯動匯入辨識物質：${importedSub.nameZh}`, "success");
-            } else {
-                showDirectGoogleSearchPanel(
-                    q,
-                    `頁內資料庫未命中「${q}」・請點選 Google 參考查證`,
-                    "未在離線索引與公開資料庫找到完全吻合條目，頁面未自動轉跳；您可直接點擊下方 Google 連結查詢：",
-                    ["未自動轉跳頁面"]
-                );
-                showToast(`未在內建索引找到「${q}」，已顯示 Google 參考連結`, "warning");
-            }
-        }
-
-        function handleSearchSubmit(forceInPageSearch = false) {
-            const input = document.getElementById("hazmat-search-input");
-            const sugBox = document.getElementById("search-suggestions");
-            if (sugBox) sugBox.classList.add("hidden");
-            const q = String(input?.value || "").trim();
-            if (!q) {
-                showToast("請輸入 UN 編號、物質中英文名稱或 CAS 號", "warning");
-                return;
-            }
-
-            if (!forceInPageSearch) {
-                const qLower = q.toLowerCase();
-                const allLocal = [...BUILTIN_SUBSTANCES, ...ERG2024_EXTENDED_INDEX];
-                const exact = allLocal.find(s =>
-                    s.un === q ||
-                    s.nameZh.toLowerCase() === qLower ||
-                    s.nameEn.toLowerCase() === qLower ||
-                    s.cas.toLowerCase() === qLower ||
-                    (s.aliases && s.aliases.some(a => a.toLowerCase() === qLower))
-                );
-                if (exact) {
-                    selectSubstance(exact, true);
-                    toggleQuickGrid(false);
-                    showToast(`已載入 ${exact.un ? "UN " + exact.un + " " : ""}${exact.nameZh}`, "success");
-                    return;
-                }
-            }
-
-            if (searchEngineMode === "direct_google") {
-                openGoogleSearchDirectly(q);
-            } else if (searchEngineMode === "gemini_api") {
-                fetchGoogleGroundedData(q);
-            } else {
-                fetchInPageSubstanceData(q);
-            }
-        }
-
-        // =========================================================================
-        // 7. LIFE-SAVING CARD RENDERING
-        // =========================================================================
-        function getActiveDistances() {
-            const t = currentSubstance?.tih?.[spillSize] || { iid: null, day: null, night: null };
-            const iid = typeof t.iid === "number" ? t.iid : null;
-            const pad = timeOfDay === "day"
-                ? (typeof t.day === "number" ? t.day : null)
-                : (typeof t.night === "number" ? t.night : null);
-            return { iid, pad, day: t.day, night: t.night };
-        }
-
-        function selectSubstance(sub, recordRecent = true) {
-            if (!sub) return;
-            currentSubstance = sub;
-            if (recordRecent) saveRecentSearch(sub);
-            renderQuickGrid();
-            renderLifeSavingCard();
-            renderGuide(sub.guide || "124");
-            updateMapOverlays(true);
-            updateShareText();
-            generateIncidentReport();
-            if (autoStreetSyncOnWindChange && cachedStreetScanData) {
-                recomputeCachedStreetsForCurrentZone();
-            }
-        }
-
-        function renderLifeSavingCard() {
-            const s = currentSubstance;
-            if (!s) return;
-
-            const unEl = document.getElementById("card-un");
-            const guideEl = document.getElementById("card-guide-num");
-            const clsEl = document.getElementById("card-class-badge");
-            const nameZhEl = document.getElementById("card-name-zh");
-            const nameEnEl = document.getElementById("card-name-en");
-            const casEl = document.getElementById("card-cas");
-
-            const hasPoly = isPolymerizationHazard(s);
-            const rawGuide = String(s.guide || "-").trim().toUpperCase();
-
-            if (unEl) unEl.textContent = s.un ? `UN ${s.un}` : "UN 未明示";
-            if (guideEl) {
-                if (rawGuide.endsWith("P")) {
-                    const numPart = rawGuide.slice(0, -1);
-                    guideEl.innerHTML = `GUIDE ${escapeHtml(numPart)}<span class="ml-0.5 px-1.5 py-0.2 rounded bg-yellow-400 text-slate-950 font-black">P</span>`;
-                    guideEl.className = "px-2.5 py-1 rounded-lg bg-fuchsia-700 text-white keep-white border-2 border-yellow-300 font-black text-lg sm:text-xl leading-none";
-                } else {
-                    guideEl.textContent = `GUIDE ${rawGuide}`;
-                    guideEl.className = "px-2.5 py-1 rounded-lg bg-orange-600 text-white keep-white font-black text-lg sm:text-xl leading-none";
-                }
-            }
-            if (clsEl) clsEl.textContent = s.hazardClass ? `第 ${s.hazardClass} 類` : "危害分類";
-            if (nameZhEl) nameZhEl.textContent = s.nameZh || "未命名物質";
-            if (nameEnEl) nameEnEl.textContent = s.nameEn || "";
-            if (casEl) casEl.textContent = s.cas ? `CAS: ${s.cas}` : "CAS: 請查官方 SDS";
-
-            const tihBanner = document.getElementById("tih-warning-banner");
-            const nonTihBanner = document.getElementById("non-tih-banner");
-            const nonTihTag = document.getElementById("non-tih-guide-tag");
-            if (tihBanner) tihBanner.classList.toggle("hidden", !s.isTIH);
-            if (nonTihBanner) nonTihBanner.classList.toggle("hidden", Boolean(s.isTIH));
-            if (nonTihTag) nonTihTag.textContent = `GUIDE ${rawGuide}`;
-
-            const polyBanner = document.getElementById("polymerization-warning-banner");
-            const polyTitle = document.getElementById("poly-banner-title");
-            const polyTag = document.getElementById("poly-banner-tag");
-            if (polyBanner) {
-                polyBanner.classList.toggle("hidden", !hasPoly);
-                if (hasPoly) {
-                    if (polyTitle) {
-                        polyTitle.textContent = rawGuide.endsWith("P")
-                            ? `GUIDE ${rawGuide} 尾碼「P」：劇烈聚合爆炸危害！`
-                            : "具劇烈聚合爆炸危害 (POLYMERIZATION)！";
-                    }
-                    if (polyTag) {
-                        polyTag.textContent = rawGuide.endsWith("P") ? `ERG 尾碼 P 警戒` : "SDS 聚合危害警戒";
-                    }
-                }
-            }
-
-            const dists = getActiveDistances();
-            const iidEl = document.getElementById("card-dist-iid");
-            const dayEl = document.getElementById("card-dist-day");
-            const nightEl = document.getElementById("card-dist-night");
-            const srcEl = document.getElementById("card-dist-source");
-
-            if (iidEl) {
-                iidEl.textContent = formatDist(dists.iid);
-                iidEl.className = dists.iid !== null
-                    ? "text-xl sm:text-2xl font-black text-white font-mono mt-0.5 leading-tight"
-                    : "text-xs sm:text-sm font-black text-amber-300 mt-1 leading-tight";
-            }
-            if (dayEl) {
-                dayEl.textContent = formatDist(dists.day);
-                dayEl.className = dists.day !== null
-                    ? "text-xl sm:text-2xl font-black text-white font-mono mt-0.5 leading-tight"
-                    : "text-xs sm:text-sm font-black text-amber-300 mt-1 leading-tight";
-            }
-            if (nightEl) {
-                nightEl.textContent = formatDist(dists.night);
-                nightEl.className = dists.night !== null
-                    ? "text-xl sm:text-2xl font-black text-white font-mono mt-0.5 leading-tight"
-                    : "text-xs sm:text-sm font-black text-amber-300 mt-1 leading-tight";
-            }
-            if (srcEl) srcEl.textContent = `來源：${s.distSource || "ERG 2024"}`;
-
-            const boxDay = document.getElementById("card-box-day");
-            const boxNight = document.getElementById("card-box-night");
-            const tagDay = document.getElementById("card-tag-day");
-            const tagNight = document.getElementById("card-tag-night");
-            if (boxDay && boxNight) {
-                if (timeOfDay === "day") {
-                    boxDay.className = "bg-orange-950/50 border-2 border-orange-500 rounded-xl p-2.5 text-center transition";
-                    boxNight.className = "bg-slate-950/80 border-2 border-slate-700 rounded-xl p-2.5 text-center transition opacity-80";
-                    if (tagDay) { tagDay.textContent = "★ 適用中"; tagDay.className = "text-[10px] font-black text-amber-300 mt-0.5"; }
-                    if (tagNight) { tagNight.textContent = "夜間數值"; tagNight.className = "text-[10px] font-bold text-slate-400 mt-0.5"; }
-                } else {
-                    boxDay.className = "bg-slate-950/80 border-2 border-slate-700 rounded-xl p-2.5 text-center transition opacity-80";
-                    boxNight.className = "bg-sky-950/50 border-2 border-sky-400 rounded-xl p-2.5 text-center transition";
-                    if (tagDay) { tagDay.textContent = "白天數值"; tagDay.className = "text-[10px] font-bold text-slate-400 mt-0.5"; }
-                    if (tagNight) { tagNight.textContent = "★ 適用中"; tagNight.className = "text-[10px] font-black text-sky-300 mt-0.5"; }
-                }
-            }
-
-            const ppeEl = document.getElementById("card-ppe-short");
-            if (ppeEl) ppeEl.textContent = s.ppeShort || "正壓式 SCBA ＋ 適當等級化學防護衣";
-
-            const prohList = document.getElementById("card-prohibitions");
-            if (prohList) {
-                const items = Array.isArray(s.prohibitions) ? s.prohibitions.slice(0, 3) : [];
-                prohList.innerHTML = items.map(p => `
-                    <li class="flex items-start gap-2">
-                        <span class="text-red-400 font-black shrink-0">✕</span>
-                        <span>${escapeHtml(p)}</span>
-                    </li>
-                `).join("");
-            }
-
-            const sdsBadge = document.getElementById("sds-source-badge");
-            if (sdsBadge) {
-                sdsBadge.textContent = s.isGoogleGrounded
-                    ? `來源：ERG 2024 GUIDE ${rawGuide} / 線上聯動檢索`
-                    : `來源：ERG 2024 GUIDE ${rawGuide} / 內建 SDS`;
-            }
-
-            const ghsWrap = document.getElementById("sds-ghs-badges");
-            if (ghsWrap) {
-                ghsWrap.innerHTML = (s.ghs || []).map(g => `
-                    <span class="px-2.5 py-1 rounded-lg bg-red-950/60 border border-red-500/60 text-red-200 text-xs font-extrabold">${escapeHtml(g)}</span>
-                `).join("");
-            }
-            const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || "請查官方 SDS"; };
-            setEl("sds-appearance", s.sds?.appearance);
-            setEl("sds-vapor-density", s.sds?.vaporDensity);
-            setEl("sds-idlh", s.sds?.idlh);
-            setEl("sds-boiling", s.sds?.boiling);
-            setEl("sds-hazards", s.sds?.hazards);
-            setEl("sds-firstaid", s.sds?.firstAid);
-            setEl("sds-fire", s.sds?.fire);
-            setEl("sds-ppe", s.sds?.ppe);
-
-            const qTerm = encodeURIComponent(`${s.un ? "UN " + s.un + " " : ""}${s.nameZh}`);
-            const linkErg = document.getElementById("ext-link-erg");
-            const linkSds = document.getElementById("ext-link-sds");
-            if (linkErg) linkErg.href = `https://www.google.com/search?hl=zh-TW&q=ERG+2024+Guide+${encodeURIComponent(rawGuide)}+${qTerm}`;
-            if (linkSds) linkSds.href = `https://www.google.com/search?hl=zh-TW&q=${qTerm}+SDS+%E5%AE%89%E5%85%A8%E8%B3%87%E6%96%99%E8%A1%A8`;
-        }
-
-        // =========================================================================
-        // 8. ERG 2024 GUIDE RENDERING & NUMBER LOOKUP
-        // =========================================================================
-        function renderListItems(ulId, items) {
-            const ul = document.getElementById(ulId);
-            if (!ul) return;
-            const list = Array.isArray(items) && items.length > 0 ? items : ["請查官方 ERG 2024 對應指南條文。"];
-            ul.innerHTML = list.map(txt => `<li>${escapeHtml(txt)}</li>`).join("");
-        }
-
-        function renderGuide(guideNum, customData = null) {
-            const cleanNum = String(guideNum || "124").trim().toUpperCase().replace(/^GUIDE\s*/i, "");
-            const baseNum = cleanNum.replace(/P$/, "");
-            const data = customData || BUILTIN_GUIDES[cleanNum] || BUILTIN_GUIDES[baseNum] || {
-                titleZh: `ERG 2024 指南 ${cleanNum}${cleanNum.endsWith("P") ? "（具聚合爆炸危害）" : ""}`,
-                titleEn: `Emergency Response Guide ${cleanNum}`,
-                health: ["吸入、食入或皮膚接觸物質可能造成嚴重傷害或死亡。", "火災或遇水反應可能產生刺激性、腐蝕性或毒性氣體。"],
-                fireHazard: cleanNum.endsWith("P")
-                    ? ["具尾碼「P」劇烈聚合爆炸危害！受熱、混入雜質或抑聚劑失效將引發失控放熱聚合爆裂。", "受熱容器可能劇烈爆裂。"]
-                    : ["部分物質可能燃燒或助燃，受熱容器可能劇烈爆裂。"],
-                ppe: ["必須穿戴正壓式自給式空氣呼吸器 (SCBA) 及適當等級化學防護衣。"],
-                evac: ["立即依 ERG 2024 綠色頁面或指南原則執行隔離，人員撤至上風處高地。"],
-                respFire: ["使用適合周圍火源之滅火劑，從最大安全距離噴水霧冷卻暴露容器。"],
-                respSpill: ["切勿觸碰或穿越洩漏物；在不危及人員安全下止漏並防止流入下水道。"],
-                respFirstAid: ["立即將傷患移至新鮮空氣處，脫除污染衣物並以大量清水沖洗至少 20 分鐘。"]
-            };
-
-            const hasPolySuffix = cleanNum.endsWith("P") || isPolymerizationHazard(currentSubstance);
-            const numEl = document.getElementById("guide-header-num");
-            const titleEl = document.getElementById("guide-header-title");
-            const subEl = document.getElementById("guide-header-subtitle");
-            const guidePolyBanner = document.getElementById("guide-poly-banner");
-
-            if (numEl) {
-                if (cleanNum.endsWith("P")) {
-                    const nPart = cleanNum.slice(0, -1);
-                    numEl.innerHTML = `GUIDE ${escapeHtml(nPart)}<span class="ml-0.5 px-1.5 py-0.2 rounded bg-yellow-400 text-slate-950 font-black">P</span>`;
-                    numEl.className = "px-3 py-1 rounded-lg bg-fuchsia-700 text-white keep-white border-2 border-yellow-300 font-black text-lg";
-                } else {
-                    numEl.textContent = `GUIDE ${cleanNum}`;
-                    numEl.className = "px-3 py-1 rounded-lg bg-orange-600 text-white keep-white font-black text-lg";
-                }
-            }
-            if (guidePolyBanner) guidePolyBanner.classList.toggle("hidden", !hasPolySuffix);
-            if (titleEl) titleEl.textContent = data.titleZh || `GUIDE ${cleanNum}`;
-            if (subEl) subEl.textContent = data.titleEn || "";
-
-            renderListItems("guide-health-list", data.health);
-            renderListItems("guide-fire-hazard-list", data.fireHazard);
-            renderListItems("guide-ppe-list", data.ppe);
-            renderListItems("guide-evac-list", data.evac);
-            renderListItems("guide-resp-fire-list", data.respFire);
-            renderListItems("guide-resp-spill-list", data.respSpill);
-            renderListItems("guide-resp-firstaid-list", data.respFirstAid);
-        }
-
-        async function lookupGuideByNumber() {
-            const input = document.getElementById("guide-number-input");
-            const raw = String(input?.value || "").trim().toUpperCase().replace(/^GUIDE\s*/i, "");
-            if (!raw) {
-                showToast("請輸入 ERG 2024 Guide 編號 (例如 119P 或 124)", "warning");
-                return;
-            }
-            const baseNum = raw.replace(/P$/, "");
-            if (BUILTIN_GUIDES[raw] || BUILTIN_GUIDES[baseNum]) {
-                renderGuide(raw);
-                showToast(`已載入內建 GUIDE ${raw}${raw.endsWith("P") ? "（含尾碼 P 聚合警戒）" : ""}`, "success");
-                return;
-            }
-            renderGuide(raw);
-            if (!navigator.onLine) {
-                showToast(`離線中，已顯示 GUIDE ${raw} 通用應變架構`, "warning");
-                return;
-            }
-
-            const loading = document.getElementById("guide-loading-banner");
-            if (loading) loading.classList.remove("hidden");
-
-            const guideSystemPrompt = `你是台灣消防化災搶救與 PHMSA ERG 2024 專家。請查詢 ERG 2024 Guide ${raw} 官方橘色頁面內容，統一以「台灣繁體中文」回傳單一 JSON（禁止簡體字）：
-{
-  "titleZh": "繁體中文指南標題",
-  "titleEn": "English Guide Title",
-  "health": ["健康危害1", "健康危害2"],
-  "fireHazard": ["火災或爆炸危害1", "危害2"],
-  "ppe": ["防護裝備要求1", "要求2"],
-  "evac": ["撤離與隔離原則1", "原則2"],
-  "respFire": ["火災處置1", "火災處置2"],
-  "respSpill": ["洩漏處置1", "洩漏處置2"],
-  "respFirstAid": ["急救措施1", "急救措施2"]
-}`;
-            try {
-                const { text } = await callGeminiWithGoogleSearch(
-                    guideSystemPrompt,
-                    `請提供 PHMSA ERG 2024 Guide ${raw} 的完整繁體中文應變原則 JSON。`
-                );
-                const parsed = extractJsonFromText(text);
-                if (parsed) {
-                    renderGuide(raw, parsed);
-                    showToast(`已載入 ERG 2024 GUIDE ${raw}`, "success");
-                } else {
-                    showToast(`已載入 GUIDE ${raw} 參考架構`, "info");
-                }
-            } catch (e) {
-                showToast(`已載入 GUIDE ${raw} 參考架構`, "info");
-            } finally {
-                if (loading) loading.classList.add("hidden");
-            }
-        }
-
-        // =========================================================================
-        // 9. GEMINI SEARCH GROUNDING (USED WHEN RECALLED TO v2.1 OR VISION)
-        // =========================================================================
-        function extractTextAndSourcesFromGeminiResponse(result) {
-            const candidate = result?.candidates?.[0];
-            const parts = candidate?.content?.parts || [];
-            const textParts = parts.filter(p => !p.thought && typeof p.text === "string").map(p => p.text);
-            const text = (textParts.length > 0 ? textParts : parts.map(p => p.text || "")).join("\n").trim();
-
-            const meta = candidate?.groundingMetadata || {};
-            const sources = [];
-            const seen = new Set();
-
-            const chunks = meta.groundingChunks || [];
-            chunks.forEach(c => {
-                const uri = c?.web?.uri;
-                if (uri && !seen.has(uri)) {
-                    seen.add(uri);
-                    sources.push({ title: c.web.title || uri, uri });
-                }
-            });
-
-            const attrs = meta.groundingAttributions || [];
-            attrs.forEach(a => {
-                const uri = a?.web?.uri;
-                if (uri && !seen.has(uri)) {
-                    seen.add(uri);
-                    sources.push({ title: a.web.title || uri, uri });
-                }
-            });
-
-            return { text, sources };
-        }
-
-        async function callGeminiWithGoogleSearch(systemPrompt, userPrompt, useSearchTool = true) {
-            if (!navigator.onLine) throw new Error("OFFLINE");
-            const apiKey = getGeminiApiKey();
-
-            const payload = {
-                systemInstruction: { parts: [{ text: systemPrompt }] },
-                contents: [{ role: "user", parts: [{ text: userPrompt }] }]
-            };
-            if (useSearchTool) {
-                payload.tools = [{ google_search: {} }];
-            }
-
-            let lastErr = new Error("API_UNAVAILABLE");
-
-            for (const model of GEMINI_SEARCH_MODELS) {
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-                const retryDelays = [900, 1800];
-
-                for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
-                    try {
-                        const response = await fetch(apiUrl, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify(payload)
-                        });
-
-                        if (response.ok) {
-                            const result = await response.json();
-                            const extracted = extractTextAndSourcesFromGeminiResponse(result);
-                            if (extracted.text) return extracted;
-                            throw new Error("EMPTY_RESPONSE");
-                        }
-
-                        let errMsg = `HTTP ${response.status}`;
-                        try {
-                            const errJson = await response.json();
-                            if (errJson?.error?.message) errMsg = `${response.status}: ${errJson.error.message}`;
-                        } catch (e) {}
-
-                        if (response.status === 401 || response.status === 403 || /API key not valid|API_KEY_INVALID/i.test(errMsg)) {
-                            const authErr = new Error("API_KEY_REQUIRED");
-                            authErr.detail = errMsg;
-                            throw authErr;
-                        }
-
-                        if (response.status === 404 || response.status === 400) {
-                            lastErr = new Error(errMsg);
-                            break;
-                        }
-
-                        if (attempt < retryDelays.length) {
-                            await new Promise(r => setTimeout(r, retryDelays[attempt]));
-                            continue;
-                        }
-                        lastErr = new Error(errMsg);
-                    } catch (err) {
-                        if (err.message === "API_KEY_REQUIRED") throw err;
-                        lastErr = err;
-                        if (attempt < retryDelays.length) {
-                            await new Promise(r => setTimeout(r, retryDelays[attempt]));
-                        }
-                    }
-                }
-            }
-
-            if (useSearchTool) {
-                return await callGeminiWithGoogleSearch(systemPrompt, userPrompt, false);
-            }
-            throw lastErr;
-        }
-
-        async function fetchGoogleGroundedData(query) {
-            const q = String(query || "").trim();
-            if (!q) return;
-            lastGoogleSearchQuery = q;
-
-            const fallbackBanner = document.getElementById("google-fallback-banner");
-            if (fallbackBanner) fallbackBanner.classList.add("hidden");
-
-            if (!navigator.onLine) {
-                showToast("離線中，顯示內建 ERG 2024 資料", "warning");
-                return;
-            }
-
-            const banner = document.getElementById("search-loading-banner");
-            if (banner) banner.classList.remove("hidden");
-
-            const hazmatSystemPrompt = `你是台灣消防化災搶救與 ERG 2024 / SDS 專家。請務必透過 Google 搜尋查證 PHMSA ERG 2024 官方指南與安全資料表 (SDS)，統一以「台灣繁體中文」災害應變術語回傳單一 JSON 區塊（包裹在 \`\`\`json ... \`\`\`），禁止簡體字。
-【嚴格規定】：所有隔離距離（單位：公尺，純數字）必須來自 ERG 2024 官方表格；若查無官方精確數值或非 Table 1 物質，對應欄位請填 null，絕對不可自行推估或捏造數字！若該物質在 ERG 2024 對應的 GUIDE 編號有尾碼 P（具聚合危害，如 119P、128P、155P），務必保留尾碼 P。
-{
-  "un": "4碼UN編號(如 1017)",
-  "cas": "CAS編號",
-  "nameZh": "繁體中文物質名稱",
-  "nameEn": "English Name",
-  "hazardClass": "危害分類(如 2.3 / 3 / 8)",
-  "guide": "ERG 2024 指南編號(含P尾碼如 119P)",
-  "isTIH": true或false,
-  "distSource": "例如 ERG 2024 Table 1 或 ERG 2024 GUIDE 編號",
-  "tih": {
-    "small": { "iid": 數字或null, "day": 數字或null, "night": 數字或null },
-    "large": { "iid": 數字或null, "day": 數字或null, "night": 數字或null }
-  },
-  "ppeShort": "一句話必要PPE(如 正壓式 SCBA ＋ A 級防護衣)",
-  "prohibitions": ["絕對禁止1", "絕對禁止2", "絕對禁止3"],
-  "ghs": ["GHS危害分類1", "分類2"],
-  "sds": {
-    "appearance": "外觀與氣味",
-    "vaporDensity": "蒸氣密度",
-    "idlh": "IDLH 濃度",
-    "boiling": "沸點 / 閃火點",
-    "hazards": "SDS 第2節危害摘要",
-    "firstAid": "SDS 第4節急救措施",
-    "fire": "SDS 第5節滅火與禁水性",
-    "ppe": "SDS 第6&8節洩漏與防護"
-  }
-}`;
-
-            try {
-                const { text, sources } = await callGeminiWithGoogleSearch(
-                    hazmatSystemPrompt,
-                    `請查詢危害物質「${q}」的 ERG 2024 官方 UN 編號、GUIDE 編號（含是否尾碼 P）、是否為 TIH、Table 1 隔離與下風防護距離（公尺）及 SDS 安全資料表重點，並以台灣繁體中文輸出 JSON。`
-                );
-
-                let parsed = extractJsonFromText(text);
-                if (!parsed && text && text.length > 20) {
-                    const structRes = await callGeminiWithGoogleSearch(
-                        hazmatSystemPrompt,
-                        `請將以下查證結果整理並嚴格輸出為規定格式的單一 JSON（台灣繁體中文）：\n\n${text}`,
-                        false
-                    );
-                    parsed = extractJsonFromText(structRes.text);
-                }
-
-                const normalized = normalizeSubstancePayload(parsed, q);
-                if (!normalized) throw new Error("PARSE_FAILED");
-
-                selectSubstance(normalized, true);
-                toggleQuickGrid(false);
-
-                const srcCard = document.getElementById("grounding-sources-card");
-                const srcList = document.getElementById("grounding-sources-list");
-                if (srcCard && srcList) {
-                    if (sources && sources.length > 0) {
-                        srcList.innerHTML = sources.slice(0, 5).map(s => `
-                            <li><a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline break-all">${escapeHtml(s.title)}</a></li>
-                        `).join("");
-                        srcCard.classList.remove("hidden");
-                    } else {
-                        srcCard.classList.add("hidden");
-                    }
-                }
-                showToast(`Google 即時檢索完成：UN ${normalized.un || "-"} ${normalized.nameZh}`, "success");
-            } catch (err) {
-                const isKeyErr = err && err.message === "API_KEY_REQUIRED";
-                const reason = isKeyErr
-                    ? "目前為獨立本機 HTML 環境且尚未設定 Gemini API Key。您可直接點擊下方 Google 連結查詢，或切回 v2.3 使用免金鑰頁內檢索。"
-                    : "目前網路或 API 暫時忙碌。您可直接點擊下方 Google 引擎連結查詢 ERG 2024 / SDS。";
-                showGoogleFallbackBanner(q, reason);
-                showToast(isKeyErr ? "需設定 Gemini API Key 或使用下方 Google 直連查詢" : "Google 即時檢索暫時受限", "warning");
-            } finally {
-                if (banner) banner.classList.add("hidden");
-            }
-        }
-
-        // =========================================================================
-        // 10. INTERACTIVE LEAFLET TIH ISOLATION MAP & GEOMETRY
-        // =========================================================================
-        function initMap() {
-            if (map) return;
-            const mapEl = document.getElementById("tih-map");
-            if (!mapEl || typeof L === "undefined") return;
-
-            map = L.map("tih-map", {
-                center: [spillLocation.lat, spillLocation.lng],
-                zoom: 15,
-                zoomControl: true
-            });
-
-            setMapTileLayer(currentMapLayerKey);
-
-            const pulseIcon = L.divIcon({
-                className: "",
-                html: `<div class="pulse-marker"></div>`,
-                iconSize: [22, 22],
-                iconAnchor: [11, 11]
-            });
-
-            leakMarker = L.marker([spillLocation.lat, spillLocation.lng], {
-                icon: pulseIcon,
-                draggable: false
-            }).addTo(map);
-
-            facilityMarkersLayer = L.layerGroup().addTo(map);
-
-            map.on("click", function (e) {
-                setSpillCoordinates(e.latlng.lat, e.latlng.lng, "手動點選地圖位置", false);
-                showToast("已將洩漏點移至點擊位置", "success");
-            });
-
-            updateMapOverlays(true);
-        }
-
-        function setMapTileLayer(layerKey) {
-            currentMapLayerKey = MAP_TILE_LAYERS[layerKey] ? layerKey : "google_street";
-            ["google_street", "google_hybrid", "dark"].forEach(k => {
-                const btn = document.getElementById(`layer-btn-${k}`);
-                if (!btn) return;
-                btn.className = k === currentMapLayerKey
-                    ? "touch-target px-2 rounded-xl bg-blue-600 text-white keep-white text-xs font-extrabold cursor-pointer"
-                    : "touch-target px-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-extrabold cursor-pointer";
-            });
-
-            if (!map) return;
-            if (currentTileLayer) {
-                map.removeLayer(currentTileLayer);
-            }
-            const cfg = MAP_TILE_LAYERS[currentMapLayerKey];
-            currentTileLayer = L.tileLayer(cfg.url, cfg.options).addTo(map);
-        }
-
-        function destinationPoint(lat, lng, distMeters, bearingDeg) {
-            const R = 6378137;
-            const brng = bearingDeg * Math.PI / 180;
-            const lat1 = lat * Math.PI / 180;
-            const lng1 = lng * Math.PI / 180;
-            const lat2 = Math.asin(Math.sin(lat1) * Math.cos(distMeters / R) + Math.cos(lat1) * Math.sin(distMeters / R) * Math.cos(brng));
-            const lng2 = lng1 + Math.atan2(Math.sin(brng) * Math.sin(distMeters / R) * Math.cos(lat1), Math.cos(distMeters / R) - Math.sin(lat1) * Math.sin(lat2));
-            return [lat2 * 180 / Math.PI, lng2 * 180 / Math.PI];
-        }
-
-        function computeDownwindPolygonCoords(lat, lng, padMeters, bearingDeg) {
-            const halfWidth = padMeters / 2;
-            const leftStart = destinationPoint(lat, lng, halfWidth, (bearingDeg - 90 + 360) % 360);
-            const rightStart = destinationPoint(lat, lng, halfWidth, (bearingDeg + 90) % 360);
-            const farCenter = destinationPoint(lat, lng, padMeters, bearingDeg);
-            const leftEnd = destinationPoint(farCenter[0], farCenter[1], halfWidth, (bearingDeg - 90 + 360) % 360);
-            const rightEnd = destinationPoint(farCenter[0], farCenter[1], halfWidth, (bearingDeg + 90) % 360);
-            return [leftStart, leftEnd, rightEnd, rightStart];
-        }
-
-        function haversineMeters(lat1, lng1, lat2, lng2) {
-            const R = 6378137;
-            const dLat = (lat2 - lat1) * Math.PI / 180;
-            const dLng = (lng2 - lng1) * Math.PI / 180;
-            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                Math.sin(dLng / 2) * Math.sin(dLng / 2);
-            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        }
-
-        function pointInPolygon(point, polygon) {
-            const x = point[0], y = point[1];
-            let inside = false;
-            for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-                const xi = polygon[i][0], yi = polygon[i][1];
-                const xj = polygon[j][0], yj = polygon[j][1];
-                const intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-12) + xi);
-                if (intersect) inside = !inside;
-            }
-            return inside;
-        }
-
-        function getNearestCompassDirObj(deg) {
-            const norm = ((Number(deg) % 360) + 360) % 360;
-            let best = WIND_8_DIRS[0];
-            let minDiff = 999;
-            WIND_8_DIRS.forEach(d => {
-                let diff = Math.abs(norm - d.deg);
-                if (diff > 180) diff = 360 - diff;
-                if (diff < minDiff) {
-                    minDiff = diff;
-                    best = d;
-                }
-            });
-            return best;
-        }
-
-        function selectManualWindDirection(deg) {
-            if (compassActive) stopMobileCompass(true);
-            updateWindDirection(deg, true);
-        }
-
-        function updateWindDirection(deg, triggerStreetRecalc = true) {
-            windDirection = Math.round(((Number(deg) % 360) + 360) % 360);
-            const nearest = getNearestCompassDirObj(windDirection);
-            const isExact8 = WIND_8_DIRS.some(w => w.deg === windDirection);
-
-            WIND_8_DIRS.forEach(w => {
-                const btn = document.getElementById(`wind-btn-${w.deg}`);
-                if (!btn) return;
-                const active = w.deg === nearest.deg;
-                btn.className = active
-                    ? "wind-dir-btn touch-target py-3 rounded-xl bg-sky-600 border-2 border-sky-300 text-white keep-white font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95"
-                    : "wind-dir-btn touch-target py-3 rounded-xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-black text-sm flex flex-col items-center justify-center cursor-pointer active:scale-95";
-            });
-
-            const degSuffix = isExact8 ? "" : ` ${windDirection}°`;
-            const arrowWrap = document.getElementById("compass-arrow-wrap");
-            const dirLabel = document.getElementById("wind-dir-label");
-            const miniArrow = document.getElementById("map-wind-mini-arrow");
-            const miniText = document.getElementById("map-wind-mini-text");
-
-            if (arrowWrap) arrowWrap.style.transform = `rotate(${windDirection}deg)`;
-            if (dirLabel) dirLabel.textContent = `吹向${nearest.zh} ${nearest.abbr}${degSuffix}`;
-            if (miniArrow) miniArrow.style.transform = `rotate(${windDirection - 45}deg)`;
-            if (miniText) miniText.textContent = `吹向${nearest.zh} ${nearest.abbr}${degSuffix}`;
-
-            updateMapOverlays(false);
-            updateShareText();
-            generateIncidentReport();
-
-            if (triggerStreetRecalc && autoStreetSyncOnWindChange && cachedStreetScanData) {
-                recomputeCachedStreetsForCurrentZone();
-            }
-        }
-
-        function updateMapOverlays(fitBounds = true) {
-            const s = currentSubstance;
-            const dists = getActiveDistances();
-            const iidMeters = dists.iid || 50;
-            const padMeters = dists.pad;
-
-            const chemBadge = document.getElementById("map-chem-badge");
-            const polyPill = document.getElementById("map-poly-pill");
-            const redPill = document.getElementById("map-dist-pill-red");
-            const orangePill = document.getElementById("map-dist-pill-orange");
-            if (chemBadge) chemBadge.textContent = `${s.un ? "UN " + s.un + " " : ""}${s.nameZh}`;
-            if (polyPill) polyPill.classList.toggle("hidden", !isPolymerizationHazard(s));
-            if (redPill) redPill.textContent = `紅區 ${formatDist(dists.iid)}`;
-            if (orangePill) orangePill.textContent = padMeters ? `橘區 ${formatDist(padMeters)}` : "橘區 查官方ERG";
-
-            if (!map) return;
-
-            if (leakMarker) leakMarker.setLatLng([spillLocation.lat, spillLocation.lng]);
-
-            if (isolationCircle) map.removeLayer(isolationCircle);
-            if (downwindPolygon) map.removeLayer(downwindPolygon);
-            if (windArrowMarker) map.removeLayer(windArrowMarker);
-            if (redLabelMarker) map.removeLayer(redLabelMarker);
-            if (orangeLabelMarker) map.removeLayer(orangeLabelMarker);
-
-            isolationCircle = L.circle([spillLocation.lat, spillLocation.lng], {
-                radius: iidMeters,
-                color: "#ef4444",
-                weight: 3,
-                fillColor: "#ef4444",
-                fillOpacity: 0.28
-            }).addTo(map);
-
-            const redEdgePoint = destinationPoint(spillLocation.lat, spillLocation.lng, iidMeters, (windDirection + 180) % 360);
-            redLabelMarker = L.marker(redEdgePoint, {
-                interactive: false,
-                icon: L.divIcon({
-                    className: "",
-                    html: `<div class="map-dist-badge map-dist-red">初始隔離 ${formatDist(dists.iid)}</div>`,
-                    iconSize: [120, 26],
-                    iconAnchor: [60, 13]
-                })
-            }).addTo(map);
-
-            if (padMeters && padMeters > 0) {
-                const polyCoords = computeDownwindPolygonCoords(spillLocation.lat, spillLocation.lng, padMeters, windDirection);
-                downwindPolygon = L.polygon(polyCoords, {
-                    color: "#f97316",
-                    weight: 3,
-                    dashArray: "8, 6",
-                    fillColor: "#f97316",
-                    fillOpacity: 0.22
-                }).addTo(map);
-
-                const farPoint = destinationPoint(spillLocation.lat, spillLocation.lng, padMeters, windDirection);
-                orangeLabelMarker = L.marker(farPoint, {
-                    interactive: false,
-                    icon: L.divIcon({
-                        className: "",
-                        html: `<div class="map-dist-badge map-dist-orange">下風防護 ${formatDist(padMeters)}</div>`,
-                        iconSize: [130, 26],
-                        iconAnchor: [65, 13]
-                    })
-                }).addTo(map);
-
-                const midPoint = destinationPoint(spillLocation.lat, spillLocation.lng, padMeters * 0.55, windDirection);
-                windArrowMarker = L.marker(midPoint, {
-                    interactive: false,
-                    icon: L.divIcon({
-                        className: "",
-                        html: `<div style="transform: rotate(${windDirection - 45}deg); font-size: 26px; color: #38bdf8; text-shadow: 0 2px 6px rgba(0,0,0,0.8);"><i class="fa-solid fa-location-arrow"></i></div>`,
-                        iconSize: [28, 28],
-                        iconAnchor: [14, 14]
-                    })
-                }).addTo(map);
-
-                if (fitBounds) {
-                    const group = L.featureGroup([isolationCircle, downwindPolygon]);
-                    map.fitBounds(group.getBounds(), { padding: [36, 36], maxZoom: 16 });
-                }
-            } else if (fitBounds) {
-                map.fitBounds(isolationCircle.getBounds(), { padding: [45, 45], maxZoom: 16 });
-            }
-        }
-
-        function setSpillCoordinates(lat, lng, labelText, fitBounds = true) {
-            spillLocation = { lat: Number(lat), lng: Number(lng), label: labelText || "指定洩漏點" };
-            cachedStreetScanData = null; // Invalidate old coordinate cache
-            const coordEl = document.getElementById("coord-display");
-            const locEl = document.getElementById("location-name-display");
-            const gmapsLink = document.getElementById("open-gmaps-link");
-
-            if (coordEl) coordEl.textContent = `${spillLocation.lat.toFixed(5)}, ${spillLocation.lng.toFixed(5)}`;
-            if (locEl) locEl.textContent = spillLocation.label;
-            if (gmapsLink) gmapsLink.href = `https://www.google.com/maps?q=${spillLocation.lat.toFixed(6)},${spillLocation.lng.toFixed(6)}`;
-
-            updateMapOverlays(fitBounds);
-            updateShareText();
-            generateIncidentReport();
-
-            // Auto-scan streets around new spill coordinates when online
-            if (navigator.onLine) {
-                analyzeAffectedStreets(true);
-            }
-        }
-
-        // =========================================================================
-        // 10B. MOBILE COMPASS REAL-TIME ORIENTATION
-        // =========================================================================
         function setCompassMeasureMode(mode) {
             compassMeasureMode = mode === "upwind" ? "upwind" : "downwind";
             const btnDown = document.getElementById("compass-mode-downwind");
@@ -3945,8 +1578,73 @@
                 }
             }
             if (smoothedCompassHeading !== null) {
-                applyCompassHeadingToUI(smoothedCompassHeading);
+                applyCompassHeadingToUI(smoothedCompassHeading, true);
             }
+        }
+
+        function showCompassDiagnostic(title, desc) {
+            const box = document.getElementById("compass-diagnostic-box");
+            const titleEl = document.getElementById("compass-diag-title");
+            const descEl = document.getElementById("compass-diag-desc");
+            const srcBadge = document.getElementById("compass-source-badge");
+            if (titleEl) titleEl.textContent = title;
+            if (descEl) descEl.textContent = desc;
+            if (box) box.classList.remove("hidden");
+            if (srcBadge) {
+                srcBadge.textContent = "感測器受限・可用觸控圓盤";
+                srcBadge.className = "px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold";
+            }
+        }
+
+        function hideCompassDiagnostic() {
+            const box = document.getElementById("compass-diagnostic-box");
+            if (box) box.classList.add("hidden");
+        }
+
+        function bindCompassListeners() {
+            window.removeEventListener("deviceorientationabsolute", handleDeviceOrientationAbsolute, true);
+            window.removeEventListener("deviceorientation", handleDeviceOrientationFallback, true);
+            window.addEventListener("deviceorientationabsolute", handleDeviceOrientationAbsolute, true);
+            window.addEventListener("deviceorientation", handleDeviceOrientationFallback, true);
+        }
+
+        function startCompassWatchdog() {
+            if (compassWatchdogTimer) clearTimeout(compassWatchdogTimer);
+            compassWatchdogTimer = setTimeout(() => {
+                if (!compassActive) return;
+                if (smoothedCompassHeading === null) {
+                    const isInIframe = window.self !== window.top;
+                    const reason = !window.isSecureContext
+                        ? "目前網頁非 HTTPS 安全加密連線，手機瀏覽器已封鎖電子羅盤權限。請改用 HTTPS 開啟，或直接拖曳下方羅盤圓盤設定角度！"
+                        : isInIframe
+                            ? "目前在內嵌預覽視窗中開啟，瀏覽器安全策略可能限制感測器存取；請在獨立分頁開啟，或直接用手指拖曳下方羅盤圓盤！"
+                            : "2.5 秒內未收到有效羅盤數值（可能使用 LINE/社群內建瀏覽器或裝置無磁力計）。請改用 Safari/Chrome 開啟，或直接用手指拖曳下方羅盤圓盤！";
+                    showCompassDiagnostic("無法取得手機移動羅盤訊號", reason);
+                }
+            }, 2500);
+        }
+
+        async function retryMobileCompassSensor() {
+            smoothedCompassHeading = null;
+            hasAbsoluteOrientationSource = false;
+            compassStartTimestamp = Date.now();
+            hideCompassDiagnostic();
+            const srcBadge = document.getElementById("compass-source-badge");
+            if (srcBadge) srcBadge.textContent = "重新偵測中...";
+
+            try {
+                if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+                    const perm = await DeviceOrientationEvent.requestPermission();
+                    if (perm !== "granted") {
+                        showCompassDiagnostic("羅盤權限遭拒絕", "請至手機「設定 → Safari / 瀏覽器 → 動作與方向存取」開啟權限，或直接拖曳下方圓盤設定方位。");
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            bindCompassListeners();
+            startCompassWatchdog();
+            showToast("正在重新偵測手機羅盤感測器...", "info");
         }
 
         async function toggleMobileCompass() {
@@ -3955,8 +1653,40 @@
                 return;
             }
 
+            const btn = document.getElementById("btn-toggle-compass");
+            const btnLabel = document.getElementById("compass-btn-label");
+            const statusText = document.getElementById("compass-status-text");
+            const livePanel = document.getElementById("compass-live-panel");
+            const srcBadge = document.getElementById("compass-source-badge");
+
+            compassActive = true;
+            smoothedCompassHeading = null;
+            latestComputedDownwind = windDirection;
+            hasAbsoluteOrientationSource = false;
+            compassStartTimestamp = Date.now();
+            lastCompassMapSyncTime = 0;
+            lastCompassMapSyncDeg = null;
+
+            if (btn) btn.className = "touch-target px-3.5 rounded-xl bg-amber-500 border-2 border-amber-200 text-slate-950 text-xs sm:text-sm font-black flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 shadow";
+            if (btnLabel) btnLabel.textContent = "停止羅盤";
+            if (statusText) statusText.textContent = "羅盤運作中：水平握持手機對準方向，確認後按「鎖定風向」";
+            if (livePanel) livePanel.classList.remove("hidden");
+            hideCompassDiagnostic();
+
+            // Initialize needle with current wind direction immediately so UI is responsive
+            const initNearest = getNearestCompassDirObj(windDirection);
+            const readoutEl = document.getElementById("compass-downwind-readout");
+            const needleEl = document.getElementById("compass-live-needle");
+            if (readoutEl) readoutEl.textContent = `毒氣吹向：${initNearest.zh} (${initNearest.abbr}) ${windDirection}°`;
+            if (needleEl) needleEl.style.transform = `rotate(${windDirection}deg)`;
+
+            if (!window.isSecureContext) {
+                showCompassDiagnostic("非 HTTPS 連線（已啟用觸控羅盤圓盤）", "手機瀏覽器規定僅 HTTPS 網站可讀取磁力計。您現在仍可直接用手指拖曳左側羅盤圓盤調整任意角度！");
+                return;
+            }
+
             if (typeof window.DeviceOrientationEvent === "undefined") {
-                showToast("此裝置不支援電子羅盤感測器，請直接點擊下方 8 方位風向按鈕", "warning");
+                showCompassDiagnostic("此瀏覽器不支援硬體羅盤", "已為您啟用左側 360° 觸控羅盤圓盤，請直接用手指拖曳圓盤調整風向！");
                 return;
             }
 
@@ -3964,38 +1694,29 @@
                 if (typeof DeviceOrientationEvent.requestPermission === "function") {
                     const perm = await DeviceOrientationEvent.requestPermission();
                     if (perm !== "granted") {
-                        showToast("未取得羅盤感測器權限，請改用下方 8 方位按鈕", "warning");
+                        showCompassDiagnostic("未取得羅盤感測器權限", "您拒絕了方向感測器權限；可直接拖曳左側 360° 羅盤圓盤，或點擊下方 8 方位按鈕。");
                         return;
                     }
                 }
             } catch (err) {
-                showToast("無法啟動手機羅盤權限，請改用下方 8 方位按鈕", "warning");
+                showCompassDiagnostic("羅盤權限請求受限", "請確認使用 Safari / Chrome 開啟網頁，或直接拖曳左側 360° 羅盤圓盤設定角度。");
                 return;
             }
 
-            compassActive = true;
-            smoothedCompassHeading = null;
-            latestComputedDownwind = null;
-
-            const btn = document.getElementById("btn-toggle-compass");
-            const btnLabel = document.getElementById("compass-btn-label");
-            const statusText = document.getElementById("compass-status-text");
-            const livePanel = document.getElementById("compass-live-panel");
-
-            if (btn) btn.className = "touch-target px-3.5 rounded-xl bg-amber-500 border-2 border-amber-200 text-slate-950 text-xs sm:text-sm font-black flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 shadow";
-            if (btnLabel) btnLabel.textContent = "停止羅盤";
-            if (statusText) statusText.textContent = "羅盤運作中：水平握持手機對準方向，確認後按「鎖定風向」";
-            if (livePanel) livePanel.classList.remove("hidden");
-
-            window.addEventListener("deviceorientationabsolute", handleDeviceOrientationEvent, true);
-            window.addEventListener("deviceorientation", handleDeviceOrientationEvent, true);
-            showToast("手機羅盤已啟動，請水平握持手機對準風向", "success");
+            if (srcBadge) srcBadge.textContent = "偵測感測器中...";
+            bindCompassListeners();
+            startCompassWatchdog();
+            showToast("手機羅盤已啟動，請水平轉動手機或拖曳圓盤", "success");
         }
 
         function stopMobileCompass(isLocked = false) {
             compassActive = false;
-            window.removeEventListener("deviceorientationabsolute", handleDeviceOrientationEvent, true);
-            window.removeEventListener("deviceorientation", handleDeviceOrientationEvent, true);
+            window.removeEventListener("deviceorientationabsolute", handleDeviceOrientationAbsolute, true);
+            window.removeEventListener("deviceorientation", handleDeviceOrientationFallback, true);
+            if (compassWatchdogTimer) {
+                clearTimeout(compassWatchdogTimer);
+                compassWatchdogTimer = null;
+            }
             if (compassAnimationFrame) {
                 cancelAnimationFrame(compassAnimationFrame);
                 compassAnimationFrame = null;
@@ -4016,45 +1737,82 @@
             if (livePanel) livePanel.classList.add("hidden");
         }
 
-        function handleDeviceOrientationEvent(e) {
-            if (!compassActive) return;
-            let heading = null;
+        function processRawHeadingSample(heading, sourceLabel) {
+            if (!compassActive || isDraggingCompassDial) return;
+            if (heading === null || typeof heading !== "number" || isNaN(heading)) return;
 
-            if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) {
-                heading = e.webkitCompassHeading;
-            } else if (typeof e.alpha === "number" && !isNaN(e.alpha)) {
-                let screenAngle = 0;
-                if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === "number") {
-                    screenAngle = window.screen.orientation.angle;
-                } else if (typeof window.orientation === "number") {
-                    screenAngle = window.orientation;
-                }
-                heading = (360 - e.alpha + screenAngle) % 360;
-            }
-
-            if (heading === null || isNaN(heading)) return;
-            heading = ((heading % 360) + 360) % 360;
-
+            const norm = ((heading % 360) + 360) % 360;
             if (smoothedCompassHeading === null) {
-                smoothedCompassHeading = heading;
+                smoothedCompassHeading = norm;
+                hideCompassDiagnostic();
+                if (compassWatchdogTimer) {
+                    clearTimeout(compassWatchdogTimer);
+                    compassWatchdogTimer = null;
+                }
             } else {
-                let delta = heading - smoothedCompassHeading;
+                let delta = norm - smoothedCompassHeading;
                 if (delta > 180) delta -= 360;
                 if (delta < -180) delta += 360;
                 smoothedCompassHeading = ((smoothedCompassHeading + delta * 0.28) % 360 + 360) % 360;
+            }
+
+            if (sourceLabel && compassSensorSourceName !== sourceLabel) {
+                compassSensorSourceName = sourceLabel;
+                const srcBadge = document.getElementById("compass-source-badge");
+                if (srcBadge) {
+                    srcBadge.textContent = sourceLabel;
+                    srcBadge.className = "px-1.5 py-0.2 rounded bg-emerald-600/30 text-emerald-300 border border-emerald-500/50 text-[10px] font-bold";
+                }
             }
 
             if (!compassAnimationFrame) {
                 compassAnimationFrame = requestAnimationFrame(() => {
                     compassAnimationFrame = null;
                     if (compassActive && smoothedCompassHeading !== null) {
-                        applyCompassHeadingToUI(smoothedCompassHeading);
+                        applyCompassHeadingToUI(smoothedCompassHeading, false);
                     }
                 });
             }
         }
 
-        function applyCompassHeadingToUI(phoneHeadingDeg) {
+        // Primary listener for Android Chrome / Firefox true magnetic north
+        function handleDeviceOrientationAbsolute(e) {
+            if (!compassActive) return;
+            if (typeof e.alpha === "number" && !isNaN(e.alpha)) {
+                hasAbsoluteOrientationSource = true;
+                const heading = computeTiltCompensatedHeading(e.alpha, e.beta, e.gamma);
+                processRawHeadingSample(heading, "磁北絕對方位");
+            }
+        }
+
+        // Secondary listener for iOS Safari (webkitCompassHeading) or fallback devices
+        function handleDeviceOrientationFallback(e) {
+            if (!compassActive) return;
+
+            // iOS Safari provides true magnetic north in webkitCompassHeading
+            if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) {
+                hasAbsoluteOrientationSource = true;
+                processRawHeadingSample(e.webkitCompassHeading, "iOS 磁力計");
+                return;
+            }
+
+            // Do not allow relative alpha to overwrite true absolute orientation on Android
+            if (hasAbsoluteOrientationSource) return;
+
+            if (typeof e.alpha === "number" && !isNaN(e.alpha)) {
+                if (e.absolute === true) {
+                    hasAbsoluteOrientationSource = true;
+                    const heading = computeTiltCompensatedHeading(e.alpha, e.beta, e.gamma);
+                    processRawHeadingSample(heading, "磁北絕對方位");
+                } else if (Date.now() - compassStartTimestamp > 650) {
+                    // Fallback if device only exposes relative gyroscope heading
+                    const heading = computeTiltCompensatedHeading(e.alpha, e.beta, e.gamma);
+                    processRawHeadingSample(heading, "裝置相對方位");
+                }
+            }
+        }
+
+        function applyCompassHeadingToUI(phoneHeadingDeg, forceImmediateSync = false) {
             const phoneDeg = Math.round(phoneHeadingDeg) % 360;
             const downwindDeg = compassMeasureMode === "upwind"
                 ? (phoneDeg + 180) % 360
@@ -4070,13 +1828,81 @@
             if (readoutEl) readoutEl.textContent = `毒氣吹向：${nearest.zh} (${nearest.abbr}) ${downwindDeg}°`;
             if (needleEl) needleEl.style.transform = `rotate(${downwindDeg}deg)`;
 
-            // Real-time update of map & affected streets (throttled inside updateWindDirection)
-            updateWindDirection(downwindDeg, true);
+            // Throttle heavy Leaflet map & Overpass street recalculations to prevent mobile UI lag
+            const now = Date.now();
+            const degDiff = lastCompassMapSyncDeg === null
+                ? 999
+                : Math.min(Math.abs(downwindDeg - lastCompassMapSyncDeg), 360 - Math.abs(downwindDeg - lastCompassMapSyncDeg));
+
+            if (forceImmediateSync || (degDiff >= 2 && now - lastCompassMapSyncTime >= 180)) {
+                lastCompassMapSyncTime = now;
+                lastCompassMapSyncDeg = downwindDeg;
+                updateWindDirection(downwindDeg, true);
+            }
+        }
+
+        function initTouchCompassDial() {
+            const dial = document.getElementById("compass-touch-dial");
+            if (!dial || dial.dataset.bound === "1") return;
+            dial.dataset.bound = "1";
+
+            const updateFromPointer = (clientX, clientY) => {
+                const rect = dial.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                const dx = clientX - cx;
+                const dy = clientY - cy;
+                let deg = Math.round(Math.atan2(dx, -dy) * (180 / Math.PI));
+                if (deg < 0) deg += 360;
+
+                const srcBadge = document.getElementById("compass-source-badge");
+                if (srcBadge) {
+                    srcBadge.textContent = "手動觸控定向";
+                    srcBadge.className = "px-1.5 py-0.2 rounded bg-sky-600/30 text-sky-300 border border-sky-500/50 text-[10px] font-bold";
+                }
+                const headingEl = document.getElementById("compass-phone-heading");
+                const readoutEl = document.getElementById("compass-downwind-readout");
+                const needleEl = document.getElementById("compass-live-needle");
+                const nearest = getNearestCompassDirObj(deg);
+
+                latestComputedDownwind = deg;
+                smoothedCompassHeading = compassMeasureMode === "upwind" ? (deg + 180) % 360 : deg;
+                if (headingEl) headingEl.textContent = `${smoothedCompassHeading}°`;
+                if (readoutEl) readoutEl.textContent = `毒氣吹向：${nearest.zh} (${nearest.abbr}) ${deg}°`;
+                if (needleEl) needleEl.style.transform = `rotate(${deg}deg)`;
+
+                const now = Date.now();
+                if (now - lastCompassMapSyncTime >= 120) {
+                    lastCompassMapSyncTime = now;
+                    lastCompassMapSyncDeg = deg;
+                    updateWindDirection(deg, true);
+                }
+            };
+
+            dial.addEventListener("pointerdown", (e) => {
+                isDraggingCompassDial = true;
+                try { dial.setPointerCapture(e.pointerId); } catch (err) {}
+                updateFromPointer(e.clientX, e.clientY);
+            });
+            dial.addEventListener("pointermove", (e) => {
+                if (!isDraggingCompassDial) return;
+                updateFromPointer(e.clientX, e.clientY);
+            });
+            const endDrag = (e) => {
+                if (!isDraggingCompassDial) return;
+                isDraggingCompassDial = false;
+                try { dial.releasePointerCapture(e.pointerId); } catch (err) {}
+                if (latestComputedDownwind !== null) {
+                    updateWindDirection(latestComputedDownwind, true);
+                }
+            };
+            dial.addEventListener("pointerup", endDrag);
+            dial.addEventListener("pointercancel", endDrag);
         }
 
         function lockCompassDirection() {
             if (latestComputedDownwind === null) {
-                showToast("尚未偵測到有效羅盤方位，請稍微水平轉動手機", "warning");
+                showToast("尚未偵測到有效羅盤方位，請稍微水平轉動手機或拖曳圓盤", "warning");
                 return;
             }
             const lockedDeg = latestComputedDownwind;
@@ -5481,6 +3307,7 @@
             updateOnlineStatus();
             updateApiKeyStatusUI();
             renderVersionAnchorList();
+            initTouchCompassDial();
             window.addEventListener("online", updateOnlineStatus);
             window.addEventListener("offline", updateOnlineStatus);
 
